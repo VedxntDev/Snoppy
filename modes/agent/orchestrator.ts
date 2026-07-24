@@ -1,0 +1,65 @@
+import { isCancel } from "@clack/core";
+import chalk  from "chalk";
+import { text } from "@clack/prompts";
+import { defaultAgentConfig } from "./types";
+import { ActionTracker } from "./action-tracker";
+import { ToolExecutor } from "./tool-executor";
+import { createAgentTools } from "./agent-tools";
+import { stepCountIs, ToolLoopAgent } from "ai";
+// Fallback renderer for terminal markdown. The original module
+// '../../tui/terminal-markdown' may be missing in some environments,
+// so provide a minimal local implementation to avoid import errors.
+function renderTerminalMarkdown(input: string | undefined): string {
+    if (!input) return "";
+    // Very small sanitizer / passthrough for now. Preserve content.
+    return String(input);
+}
+import { getAgentModel } from "../../ai";
+
+export async function runAgentMode() {
+    console.log(chalk.bold("\n🤖 Agent Mode\n"));
+    const goal = await text({
+        message: "What actions I need to perform ?",
+        placeholder: "Concrete task for this codebase...",
+    });
+
+    if (isCancel(goal) || !goal.trim()) return;
+
+
+    const config = defaultAgentConfig();
+    const tracker = new ActionTracker();
+    const executor = new ToolExecutor(tracker, config);
+    const tools = createAgentTools(executor);
+
+
+    const agent = new ToolLoopAgent({
+        model: getAgentModel(),
+        stopWhen: stepCountIs(40),
+        instructions: [
+            `Workspace root: ${config.codebasePath}`,
+            "All mutations are staged until approval.",
+        ].join("\n"),
+        tools,
+    });
+
+    const result = await agent.generate({
+        prompt: goal.trim(),
+        onStepFinish: ({ toolCalls }) => {
+            for (const tc of toolCalls) {
+                const preview = JSON.stringify(tc.input).slice(0, 160);
+                console.log(
+                    chalk.green("  ✓"),
+                    chalk.bold(String(tc.toolName)),
+                    chalk.dim(preview + (preview.length >= 160 ? "..." : "")),
+                );
+            }
+        },
+    });
+
+
+    if (result.text?.trim()) console.log(renderTerminalMarkdown(result.text));
+
+
+    
+    
+}
