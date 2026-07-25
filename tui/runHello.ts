@@ -2,6 +2,7 @@ import {select, isCancel} from "@clack/prompts";
 import chalk from "chalk"
 import figlet from "figlet"
 import { runCliMode } from "../modes/cli";
+import { runTelegramMode } from "../modes/telegram";
 
 
 const BANNER_FONT = 'ANSI Shadow';
@@ -55,6 +56,6 @@ export async function  runHello() {
     if (mode === "cli") {
         await runCliMode();
     } else {
-        console.log(chalk.dim("Starting Telegram..."));
+        await runTelegramMode();
     }
 }
