@@ -1,43 +1,89 @@
 import { tool } from "ai";
 import { z } from "zod";
-import { ActionTracker } from "../agent/action-tracker.ts";
+import Firecrawl from "@mendable/firecrawl-js";
+import type { ActionTracker } from "../agent/action-tracker.ts";
+
+let client: Firecrawl | null = null;
+
+function getClient(): Firecrawl {
+  if (client) return client;
+  client = new Firecrawl({
+    apiKey: process.env.FIRECRAWL_API_KEY,
+  });
+  return client;
+}
+
+function clip(s: string, n = 8000): string {
+  return s.length > n ? s.slice(0, n) + "\n…[truncated]" : s;
+}
 
 export function createWebTools(tracker: ActionTracker) {
   return {
-    fetch_url: tool({
-      description: "Fetch content from a URL and return the response body.",
+    web_search: tool({
+      description: "Search the web. Returns title/url/snippet list.",
       inputSchema: z.object({
-        url: z.string().url().describe("The URL to fetch"),
+        query: z.string().min(1),
+        limit: z.number().int().min(1).max(10).optional().default(5),
       }),
-      execute: async ({ url }) => {
-        try {
-          const response = await fetch(url);
-          const text = await response.text();
-          return text.slice(0, 5000); // Limit to first 5000 chars
-        } catch (error) {
-          return `Error fetching URL: ${String(error)}`;
-        }
+      execute: async ({ query, limit }) => {
+        const res = await getClient().search(query, {
+          limit,
+          sources: ["web"],
+        });
+
+        const items = (res.web ?? []).slice(0, limit);
+
+        const out =
+          items
+            .map((d, i) => {
+              const title = ("title" in d && d.title) || "(untitled)";
+              const url = ("url" in d && d.url) || "";
+              const snip = ("snippet" in d && d.snippet) || "";
+              return `${i + 1}. ${title}\n   ${url}\n   ${snip}`;
+            })
+            .join("\n\n") || "(no result)";
+
+        tracker.log({
+          type: "code_analysis",
+          path: `web_search:${query}`,
+          details: { after: out, toolName: "web_search" },
+          status: "executed",
+        });
+
+        return clip(out);
       },
     }),
 
-    parse_html: tool({
-      description:
-        "Parse HTML content and extract text or specific elements.",
-      inputSchema: z.object({
-        html: z.string().describe("HTML content to parse"),
-        selector: z.string().optional().describe("CSS selector to extract"),
-      }),
-      execute: async ({ html, selector }) => {
-        // Basic HTML parsing
-        if (selector) {
-          return `HTML parsing with selectors requires a DOM parser. Raw content available.`;
-        }
-        // Remove scripts and styles
-        return html
-          .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, "")
-          .replace(/<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi, "")
-          .replace(/<[^>]+>/g, "")
-          .slice(0, 5000);
+     web_crawl: tool({
+      description: 'Scrape a URL into markdown text.',
+      inputSchema: z.object({ url: z.string().url() }),
+      execute: async ({ url }) => {
+        const doc = await getClient().scrape(url, { formats: ['markdown'] });
+        const md = (doc as { markdown?: string }).markdown ?? '';
+        tracker.log({
+          type: 'code_analysis',
+          path: `web_crawl:${url}`,
+          details: { after: clip(md), toolName: 'web_crawl' },
+          status: 'executed',
+        });
+        return clip(md) || '(empty)';
+      },
+    }),
+
+    fetch_url: tool({
+      description: 'HTTP GET for a URL. Returns response body.',
+      inputSchema: z.object({ url: z.string().url() }),
+      execute: async ({ url }) => {
+        const r = await fetch(url, { redirect: 'follow' });
+        const body = await r.text();
+        const out = clip(body, 16_000);
+        tracker.log({
+          type: 'code_analysis',
+          path: `fetch:${url}`,
+          details: { after: `HTTP ${r.status}\n\n${out}`, toolName: 'fetch_url' },
+          status: 'executed',
+        });
+        return `HTTP ${r.status}\n\n${out}`;
       },
     }),
   };
