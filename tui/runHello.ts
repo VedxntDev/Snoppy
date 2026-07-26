@@ -4,6 +4,7 @@ import figlet from "figlet"
 import { runCliMode } from "../modes/cli";
 import { runTelegramMode } from "../modes/telegram";
 
+export type StartupMode = "menu" | "cli" | "telegram";
 
 const BANNER_FONT = 'ANSI Shadow';
 const SHADOW = chalk.hex('#f7c850');
@@ -25,28 +26,33 @@ function printBannerWithShadow(ascii: string) {
   console.log();
 }
 
-export async function  runHello() {
+export async function runHello(defaultMode: StartupMode = "menu") {
 
     let ascii:string;
     try {
-        ascii = figlet.textSync("VedX", {font:BANNER_FONT})
+        ascii = figlet.textSync("Snoppy", {font:BANNER_FONT})
 
     } catch (error){
 
-        ascii = figlet.textSync("VedX", {font:"Standard"})
+        ascii = figlet.textSync("Snoppy", {font:"Standard"})
 
     }
     printBannerWithShadow(ascii)
 
-    const mode = await select({
-        message:"Which mode you want to choose ?",
-        options:[
-            {value:"cli", label: "CLI"},
-            {value: "telegram", label: "Telegram"},
-            {value: "exit", label:"Exit"}
-        ]
-    })
-    
+    let mode: string | symbol;
+
+    if (defaultMode === "menu") {
+        mode = await select({
+            message:"Which mode you want to choose ?",
+            options:[
+                {value:"cli", label: "CLI"},
+                {value: "telegram", label: "Telegram"},
+                {value: "exit", label:"Exit"}
+            ]
+        });
+    } else {
+        mode = defaultMode;
+    }
 
     if (isCancel(mode) || mode === "exit") {
         console.log(chalk.dim("\nGoodbye :<...\n"));
@@ -55,7 +61,7 @@ export async function  runHello() {
 
     if (mode === "cli") {
         await runCliMode();
-    } else {
+    } else if (mode === "telegram") {
         await runTelegramMode();
     }
 }
