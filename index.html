@@ -19,7 +19,9 @@
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="club.css" />
     <script src="shared.js" defer></script>
+    <link rel="stylesheet" href="story.css" />
     <script src="site.js" defer></script>
+    <script src="story.js" defer></script>
   </head>
   <body>
     <div class="sky" id="top">
@@ -29,7 +31,7 @@
         >
         <nav aria-label="Main">
           <a href="commands.html">Commands</a><a href="docs.html">Docs</a
-          ><a href="#demo">Playground</a><a href="#feedback">Feedback</a>
+          ><a href="#bugs">Bug break</a><a href="#feedback">Feedback</a>
         </nav>
         <a class="github" href="https://github.com/VedxntDev/Snoppy"
           ><svg viewBox="0 0 24 24" aria-hidden="true">
@@ -69,6 +71,7 @@
       <svg class="cloud c3" viewBox="0 0 200 80" aria-hidden="true">
         <use href="#cloud" />
       </svg>
+      <div class="streaks" aria-hidden="true"><b></b><b></b><b></b></div>
       <div class="stars" aria-hidden="true"></div>
       <button
         class="weather"
@@ -144,36 +147,78 @@
         </svg>
       </div>
       <div class="scene">
-        <div class="intro">
-          <h1>
-            Right where
-            <span
-              >you left off.<svg viewBox="0 0 520 27" aria-hidden="true">
-                <path
-                  d="M5 21Q193 -10 509 12Q526 15 508 18Q242 7 13 27Q1 28 5 21"
-                  fill="#ec3930"
-                /></svg
-            ></span>
-          </h1>
-          <p>
-            Remember where you paused on each Git branch. Ask Snoopy about your
-            code, plan changes and review edits in your terminal.
-          </p>
-          <a
-            class="cta typer"
-            href="commands.html"
-            aria-label="Try snoopy hi in the command playground"
-            ><svg viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="m3 5 7 7-7 7m10-1h8"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="3"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              /></svg
-            >Try <code>snoopy hi</code> ↗</a
-          >
+        <div class="intro" id="story">
+          <div class="page" id="leave">
+            <h1>
+              Where
+              <span
+                >was I?<svg viewBox="0 0 420 34" aria-hidden="true">
+                  <path
+                    fill="#f43c2d"
+                    d="M3 23Q227 -11 411 12L418 20Q206 12 7 33Z"
+                  /></svg
+              ></span>
+            </h1>
+            <p>
+              Snoopy remembers your next step on every Git branch. Edit the note
+              and hit Pause to see how it works.
+            </p>
+            <form class="pad" id="pause">
+              <label for="task"
+                ><code>$ snoopy pause</code><span>Demo</span></label
+              >
+              <div>
+                <input
+                  aria-label="Edit your next step"
+                  maxlength="72"
+                  required
+                  id="task"
+                  value="Fix the login bug"
+                /><button aria-label="Pause the sample task">
+                  Pause <b>→</b>
+                </button>
+              </div>
+            </form>
+          </div>
+          <div class="page" id="away" hidden>
+            <h1>Meanwhile<span>…</span></h1>
+            <p>
+              Someone pushed a login fix while you were away. You’ve pulled the
+              changes. What needs a second look?
+            </p>
+            <div class="pad">
+              <code>✓ Note saved on fix/login</code>
+              <div>
+                <strong>+1 commit</strong
+                ><button id="return">Run snoopy resume →</button>
+              </div>
+            </div>
+          </div>
+          <div class="page" id="back" hidden>
+            <h1>There it is!</h1>
+            <p id="reminder"></p>
+            <div class="pad">
+              <code>$ snoopy resume</code>
+              <details open>
+                <summary>Review first · auth.ts</summary>
+                <p>
+                  A commit changed a file you were editing. Check the new login
+                  logic before continuing.
+                </p>
+              </details>
+              <details>
+                <summary>Still in progress · login.test.ts</summary>
+                <p>
+                  Your unfinished test is still here. Try it against the new
+                  login logic.
+                </p>
+              </details>
+            </div>
+            <div class="finish">
+              <button id="rewind">↶ Start over</button
+              ><a href="commands.html">Try more commands →</a>
+            </div>
+          </div>
         </div>
         <div class="pup">
           <img
@@ -181,7 +226,7 @@
             alt="Snoopy and Woodstock with a laptop on a red doghouse"
           />
           <button class="joke" aria-label="Show another developer joke">
-            <span aria-live="polite">I saved<br />your spot!</span>
+            <span aria-live="polite">Need a<br />coffee?</span>
           </button>
         </div>
       </div>
@@ -208,11 +253,8 @@
     </div>
     <main>
       <section id="demo">
-        <h2>Coffee break?</h2>
-        <p>
-          Try a break on a sample Git branch. Then explore the AI tools in the
-          same terminal demo.
-        </p>
+        <h2>What else can I do?</h2>
+        <p>Choose a workflow. These examples use a sample repository.</p>
         <div class="workbench">
           <div class="choices" role="group" aria-label="Sample mode">
             <button aria-pressed="true">
@@ -247,6 +289,34 @@
           <button type="submit">Pause for coffee ☕</button>
         </form></template
       >
+      <div class="arcade">
+        <section id="bugs">
+          <div class="briefing">
+            <h2>Bug break!</h2>
+            <p>
+              Five little bugs escaped into the code. Catch them before the next
+              build.
+            </p>
+            <button class="cta" id="play">Start a 15s round →</button>
+            <p id="score" role="status">Click a bug or press its number.</p>
+          </div>
+          <div class="monitor">
+            <div class="hud">
+              <span>bugs.js</span><span id="clock">15s</span
+              ><span id="best">Best 0/5</span>
+            </div>
+            <div class="board">
+              <pre aria-hidden="true"><em>function</em> shipIt() {
+  <em>const</em> bugs = findBugs()
+  <em>if</em> (bugs.length) {
+    <em>return</em> coffee()
+  }
+  deploy()
+}</pre>
+            </div>
+          </div>
+        </section>
+      </div>
       <div class="yellow" id="start">
         <section class="next">
           <img src="assets/crt.svg" alt="" />
