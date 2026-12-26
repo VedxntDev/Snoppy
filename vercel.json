@@ -1,0 +1,6 @@
+{
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "mkdir -p dist/assets && cp index.html style.css site.js dist/ && cp assets/*.svg assets/*.woff2 assets/*-LICENSE.txt dist/assets/",
+  "outputDirectory": "dist"
+}
