@@ -30,11 +30,11 @@ export async function runHello(defaultMode: StartupMode = "menu") {
 
     let ascii:string;
     try {
-        ascii = figlet.textSync("Snoppy", {font:BANNER_FONT})
+        ascii = figlet.textSync("Snoopy", {font:BANNER_FONT})
 
     } catch (error){
 
-        ascii = figlet.textSync("Snoppy", {font:"Standard"})
+        ascii = figlet.textSync("Snoopy", {font:"Standard"})
 
     }
     printBannerWithShadow(ascii)
@@ -43,7 +43,7 @@ export async function runHello(defaultMode: StartupMode = "menu") {
 
     if (defaultMode === "menu") {
         mode = await select({
-            message:"Which mode you want to choose ?",
+            message:"Choose a mode",
             options:[
                 {value:"cli", label: "CLI"},
                 {value: "telegram", label: "Telegram"},
@@ -55,7 +55,7 @@ export async function runHello(defaultMode: StartupMode = "menu") {
     }
 
     if (isCancel(mode) || mode === "exit") {
-        console.log(chalk.dim("\nGoodbye :<...\n"));
+        console.log(chalk.dim("\nCatch you later!\n"));
         return;
     }
 

@@ -1,28 +1,37 @@
 import { Telegraf } from "telegraf";
 import chalk from "chalk";
 import { WELCOME } from "./constants";
-import { resolve } from "node:dns";
+import { checkSetup } from "../../ai/setup";
 import { registerHandlers } from "./handlers";
 
 export async function runTelegramMode() {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  const ownerId = process.env.TELEGRAM_OWNER_ID ;
-
-  const bot = new Telegraf(token!);
-  registerHandlers(bot)
-
-  await bot.telegram.sendMessage(ownerId!, WELCOME, { parse_mode: "Markdown" });
-  console.log(chalk.green("Sent welcome message to Telegram.\n"));
-
-  bot.launch();
-  console.log(chalk.green("Telegram bot is running. Press Ctrl+C to stop.\n"));
-
-  await new Promise<void>((resolve) => {
-    const stop = () => {
-      bot.stop("SIGINT");
-      resolve();
-    };
-    process.once("SIGINT", stop);
-    process.once("SIGTERM", stop);
-  });
+  if (!checkSetup(true)) {
+    process.exitCode = 1;
+    return;
+  }
+  const bot = new Telegraf(process.env.TELEGRAM_BOT_TOKEN!.trim());
+  registerHandlers(bot);
+  const stop = () => bot.stop();
+  try {
+    await bot.telegram.sendMessage(
+      process.env.TELEGRAM_OWNER_ID!.trim(),
+      WELCOME,
+      {
+        parse_mode: "Markdown",
+      },
+    );
+    await bot.launch(() => {
+      process.once("SIGINT", stop);
+      process.once("SIGTERM", stop);
+      console.log(chalk.green("Telegram connected. Press Ctrl+C to stop."));
+    });
+  } catch {
+    console.error(
+      "Telegram disconnected. Check the bot token, owner ID, chat and network.",
+    );
+    process.exitCode = 1;
+  } finally {
+    process.off("SIGINT", stop);
+    process.off("SIGTERM", stop);
+  }
 }

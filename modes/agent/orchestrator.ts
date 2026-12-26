@@ -6,21 +6,14 @@ import { ActionTracker } from "./action-tracker";
 import { ToolExecutor } from "./tool-executor";
 import { createAgentTools } from "./agent-tools";
 import { stepCountIs, ToolLoopAgent } from "ai";
-// Fallback renderer for terminal markdown. The original module
-// '../../tui/terminal-markdown' may be missing in some environments,
-// so provide a minimal local implementation to avoid import errors.
-function renderTerminalMarkdown(input: string | undefined): string {
-    if (!input) return "";
-    // Very small sanitizer / passthrough for now. Preserve content.
-    return String(input);
-}
+import { renderTerminalMarkdown } from "../../tui/terminal-md";
 import { getAgentModel } from "../../ai";
 import { runApprovalFlow } from "./approval";
 
 export async function runAgentMode() {
     console.log(chalk.bold("\n🤖 Agent Mode\n"));
     const goal = await text({
-        message: "What actions I need to perform ?",
+        message: "What should I change?",
         placeholder: "Concrete task for this codebase...",
     });
 

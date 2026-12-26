@@ -1,9 +1,11 @@
 {
-  "name": "openclaw",
+  "name": "snoopy-cli",
+  "scripts": { "check": "tsc --noEmit && bun test" },
   "module": "index.ts",
   "type": "module",
   "private": true,
   "bin": {
+    "snoopy": "./index.ts",
     "Snoppy": "./index.ts"
   },
   "devDependencies": {

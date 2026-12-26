@@ -63,7 +63,7 @@ function createReadOnlyTools(executor: ToolExecutor) {
 }
 
 function extraWebTools(tracker: ActionTracker) {
-  return process.env.FIRECRAWL_API_KEY ? createWebTools(tracker) : {};
+  return process.env.FIRECRAWL_API_KEY?.trim() ? createWebTools(tracker) : {};
 }
 
 

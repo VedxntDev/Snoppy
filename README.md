@@ -1,88 +1,57 @@
- Snoppy
+# Snoopy
 
-Snoppy is a Bun-powered AI command line assistant for working with codebases through a simple interactive CLI. It helps with planning, repository Q&A, agent-driven edits, and optional Telegram-based interaction.
+Snoopy remembers your next step on each Git branch and flags committed changes to files you had in progress. Optional AI modes answer questions, plan changes and propose edits.
 
-The project is built around a small launcher that routes you into one of several focused workflows:
+## Start without a key
 
-- `CLI` for local work with `agent`, `plan`, and `ask` modes
-- `Telegram` for remote interaction through a bot
-- `Snoppy hi` for opening the main menu quickly
-- `Snoppy cli` for jumping straight into the CLI sub-menu
+In this source checkout with Bun 1.3+ and Git installed, run the following.
 
-## What it does
-
-- Interactive CLI with `agent`, `plan`, and `ask` modes
-- Optional Telegram bot workflow with commands for `/ask`, `/agent`, and `/plan`
-- Codebase-aware tooling for searching files, generating plans, and applying edits
-- AI-powered workflows backed by OpenRouter and Firecrawl where enabled
-- Built with Bun, TypeScript, Commander, and Clack for a fast terminal experience
-
-## Requirements
-
-- Bun 1.3 or newer
-- A valid OpenRouter API key for AI features
-- A Firecrawl API key for web-powered plan tools, if you want web search and scraping support
-- A Telegram bot token and owner ID if you want Telegram mode
-
-## Install
-
-```bash
-bun install
+```sh
+bun install --frozen-lockfile
+bun link
 ```
 
-## Environment Variables
+In any trusted Git repository with a commit, try this sequence. You can also run the commands with `bun run /absolute/path/to/Snoppy/index.ts` in place of `snoopy`.
 
-Create a local `.env` file with the values you need:
+```sh
+snoopy pause "Test login after the token expires"
+snoopy resume
+snoopy forget
+```
 
-```bash
-OPENROUTER_API_KEY=your_openrouter_key
+A new pause replaces the previous note on this branch in this worktree. Resume compares local commits and file metadata. It never fetches remote changes. Notes and paths are plaintext in the local Git directory, and shell history can retain notes. Keep secrets out. See [the product brief](BRIEF.md) for an example, caveats and feature overview.
+
+## Optional AI setup
+
+The repository name and legacy executable retain the spelling Snoppy.
+
+Create a local, untracked `.env` in the clone. Replace the placeholders with your OpenRouter key and a model ID that supports tool calling.
+
+```dotenv
+OPENROUTER_API_KEY=your_key
 OPENROUTER_DEFAULT_MODEL=your_model_id
-FIRECRAWL_API_KEY=your_firecrawl_key
-TELEGRAM_BOT_TOKEN=your_telegram_bot_token
-TELEGRAM_OWNER_ID=your_telegram_numeric_user_id
 ```
 
-`OPENROUTER_API_KEY` and `OPENROUTER_DEFAULT_MODEL` are required for AI features. `FIRECRAWL_API_KEY` unlocks web tools inside planning flows. Telegram mode requires both `TELEGRAM_BOT_TOKEN` and `TELEGRAM_OWNER_ID`.
-
-## Run
-
-Open the main launcher and choose a mode:
-
-```bash
-bun run index.ts hi
-```
-
-Start directly in CLI mode:
-
-```bash
+```sh
+bun run index.ts doctor
 bun run index.ts cli
 ```
 
-You can also run the app without a subcommand to open the same launcher menu.
+The offline check catches missing settings and placeholders. It cannot verify credentials or provider access. Choose Ask Mode and try “Where does the CLI choose a mode?” Look for `tui/runHello.ts` and `modes/cli.ts`.
 
-## CLI Modes
+For another repository, export those variables in your shell, switch to that directory and run `bun run /absolute/path/to/Snoppy/index.ts cli`. The current working directory determines which project is inspected.
 
-- `agent` runs the codebase agent workflow
-- `plan` generates a step-by-step plan for a goal
-- `ask` answers questions about the repository
+## Workflows
 
-## Telegram Mode
+- **Ask** explores the project and optionally saves the answer to Markdown after approval.
+- **Plan** generates selectable steps. Confirm execution, then review proposed changes.
+- **Agent** stages edits and commands. Choose individual review to inspect diffs before approving. Commands execute with your user permissions.
+- **Telegram** requires `TELEGRAM_BOT_TOKEN` and a numeric `TELEGRAM_OWNER_ID`. Start a private chat with the bot, run `bun run index.ts doctor --telegram`, then launch `bun run index.ts hi` and choose Telegram.
 
-Telegram mode starts a bot that can respond to `/ask`, `/agent`, and `/plan`. It is intended for remote access to the same core workflows that are available in the CLI.
+Prompts and code excerpts may be sent to model providers. Provider fees may apply. Only work in trusted projects you have permission to share. Set `FIRECRAWL_API_KEY` only if you want web tools. Keep secrets out of the workspace and review commands before execution.
 
-## Project Structure
+## Development
 
-- `index.ts` handles the top-level command routing
-- `tui/` contains the interactive terminal launcher and banner
-- `modes/cli.ts` contains the CLI sub-mode selector
-- `modes/agent/` contains the agent workflow and tool execution layer
-- `modes/plan/` contains planning logic and web tools
-- `modes/ask/` contains the question-answering workflow
-- `modes/telegram/` contains the Telegram bot integration
+Run `bun run check` for type checking and offline tests. Open `index.html` for the static landing page. Its examples are scripted and do not contact an AI provider. Deploy only the page, stylesheet, site script and assets directory.
 
-## GitHub description
-
-Snoppy is an interactive Bun-based AI CLI for codebase planning, Q&A, agent-driven workflows, and Telegram access.
-description
-
-Snoppy is an interactive Bun-based AI CLI for codebase planning, Q&A, agent-driven workflows, and Telegram access.
+See [the product strategy and implementation plan](PRODUCT.md) for rollout gates, GTM experiments and remaining reliability work.

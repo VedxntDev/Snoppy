@@ -110,7 +110,7 @@ export async function generatePlan(goal: string) {
   const executor = new ToolExecutor(tracker, config);
 
 
-  const hasWeb = !!process.env.FIRECRAWL_API_KEY;
+  const hasWeb = !!process.env.FIRECRAWL_API_KEY?.trim();
   const model = wrapLanguageModel({
     model:getAgentModel(),
     middleware:extractJsonMiddleware()

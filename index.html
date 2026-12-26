@@ -1,47 +1,446 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Simple Todo List</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
-    <div class="container">
-        <h1>Todo List</h1>
-        <form id="todo-form">
-            <input type="text" id="todo-input" placeholder="Add a new task..." autocomplete="off" required>
-            <button type="submit">Add</button>
-        </form>
-        <ul id="todo-list"></ul>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Snoopy | Pick up where you left off</title>
+    <meta
+      name="description"
+      content="Save the next step on each Git branch. Resume with a list of changes, then ask AI to explain code, plan or propose edits."
+    />
+    <link rel="icon" href="assets/paw.svg" />
+    <link
+      rel="preload"
+      href="assets/display.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script src="site.js" defer></script>
+  </head>
+  <body>
+    <div class="sky" id="top">
+      <header>
+        <a class="brand" href="#top"
+          ><img src="assets/paw.svg" alt="" />Snoopy</a
+        >
+        <nav aria-label="Main">
+          <a href="#demo">Playground</a><a href="#start">Docs</a
+          ><a href="#feedback">Feedback</a>
+        </nav>
+        <a class="github" href="https://github.com/VedxntDev/Snoppy"
+          ><svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.24.79-.55v-2.14c-3.21.7-3.89-1.36-3.89-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.95.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.43-2.7 5.4-5.27 5.69.42.36.78 1.06.78 2.14v3.16c0 .31.21.67.8.55A11.5 11.5 0 0 0 12 .7"
+            /></svg
+          >GitHub <span>↗</span></a
+        >
+      </header>
+      <svg class="defs" aria-hidden="true">
+        <defs>
+          <g
+            id="cloud"
+            fill="#fffdf7"
+            stroke="#181816"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M7 69Q-3 67 5 56Q11 46 27 48C24 27 47 19 59 28C69 -6 122 -8 129 33C144 22 168 30 168 50Q191 48 194 65Q197 71 183 70Z"
+            />
+            <path
+              d="M58 29q5 4 6 10m66-6-3 6M14 76h46m8 0h12m72-1h22"
+              fill="none"
+            />
+          </g>
+        </defs>
+      </svg>
+      <svg class="cloud c1" viewBox="0 0 200 80" aria-hidden="true">
+        <use href="#cloud" />
+      </svg>
+      <svg class="cloud c2" viewBox="0 0 200 80" aria-hidden="true">
+        <use href="#cloud" />
+      </svg>
+      <svg class="cloud c3" viewBox="0 0 200 80" aria-hidden="true">
+        <use href="#cloud" />
+      </svg>
+      <div class="stars" aria-hidden="true"></div>
+      <button
+        class="weather"
+        aria-label="Switch to night"
+        title="Switch to night"
+      >
+        <svg
+          viewBox="0 0 120 120"
+          stroke="#191914"
+          stroke-width="4"
+          stroke-linecap="round"
+          fill="#ffda43"
+          aria-hidden="true"
+        >
+          <g class="sun">
+            <path
+              d="M60 4v12m0 88v12M4 60h12m88 0h12M19 19l10 10m62 62 9 9m-81 1 10-10m62-62 10-10"
+            />
+            <circle cx="60" cy="60" r="34" />
+            <path d="M48 52v6m23-6v6M47 69q13 15 25-1" fill="none" />
+          </g>
+          <path
+            class="moon"
+            d="M84 16C28 -8 -2 66 40 98Q85 126 109 71C60 93 45 38 84 16Z"
+          />
+        </svg>
+      </button>
+      <button
+        class="launch"
+        title="Fly a note to feedback"
+        aria-label="Fly a note to feedback"
+      >
+        <svg
+          class="plane"
+          viewBox="0 0 270 130"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="3.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            class="flight"
+            stroke-dasharray="5 10"
+            d="M4 110C98 120 147 16 90 35C37 65 142 134 201 47"
+          />
+          <g class="paper">
+            <path
+              d="M168 38L261 6 225 83 208 53 190 69 194 49Z"
+              fill="#fffdf6"
+            />
+            <path d="M194 49L261 6 208 53 190 69Z" fill="#ffce37" />
+          </g>
+        </svg>
+      </button>
+      <div class="scene">
+        <div class="intro">
+          <h1>
+            Right where
+            <span
+              >you left off.<svg viewBox="0 0 520 27" aria-hidden="true">
+                <path
+                  d="M5 21Q193 -10 509 12Q526 15 508 18Q242 7 13 27Q1 28 5 21"
+                  fill="#ec3930"
+                /></svg
+            ></span>
+          </h1>
+          <p>
+            Save your next step on any Git branch. Snoopy shows what changed and
+            which files to review first.
+          </p>
+          <a class="cta" href="#demo"
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="m3 5 7 7-7 7m10-1h8"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="3"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              /></svg
+            >Try it out</a
+          >
+        </div>
+        <div class="pup">
+          <img
+            src="assets/snoopy.svg"
+            alt="Snoopy and Woodstock with a laptop on a red doghouse"
+          />
+          <button class="joke" aria-label="Show another developer joke">
+            <span aria-live="polite">I saved<br />your spot!</span>
+          </button>
+        </div>
+      </div>
+      <svg
+        class="meadow"
+        viewBox="0 0 1440 190"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <path
+          fill="#93ce65"
+          stroke="#151710"
+          stroke-width="3"
+          d="M-6 66Q210 0 567 74T1450 35V200H-6Z"
+        />
+        <path
+          fill="#b3df70"
+          stroke="#151710"
+          stroke-width="3"
+          d="M-6 115Q235 154 585 89T1450 96V200H-6Z"
+        />
+        <g id="grass"></g>
+      </svg>
     </div>
-    <script>
-        document.getElementById('todo-form').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const input = document.getElementById('todo-input');
-            const text = input.value.trim();
-            if (text) {
-                addTodo(text);
-                input.value = '';
-            }
-        });
-
-        function addTodo(text) {
-            const li = document.createElement('li');
-            li.innerHTML = `
-                <span>${text}</span>
-                <button class="delete">Delete</button>
-            `;
-            li.querySelector('.delete').addEventListener('click', () => {
-                li.remove();
-            });
-            li.addEventListener('click', (e) => {
-                if (e.target.tagName === 'SPAN') {
-                    li.classList.toggle('completed');
-                }
-            });
-            document.getElementById('todo-list').appendChild(li);
-        }
-    </script>
-</body>
+    <main>
+      <section id="demo">
+        <h2>Coffee break?</h2>
+        <p>
+          Try a break on a sample Git branch. Then explore the AI tools in the
+          same terminal demo.
+        </p>
+        <div class="workbench">
+          <div class="choices" role="group" aria-label="Sample mode">
+            <button aria-pressed="true">
+              Resume <span>Remember what you were doing.</span>
+            </button>
+            <button aria-pressed="false">
+              Ask <span>Find your way around the code.</span>
+            </button>
+            <button aria-pressed="false">
+              Plan <span>Break a change into steps.</span>
+            </button>
+            <button aria-pressed="false">
+              Agent <span>Review a proposed edit.</span>
+            </button>
+          </div>
+          <div class="terminal">
+            <div class="bar"><i></i><i></i><i></i> snoopy / example</div>
+            <div class="output" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+      <template id="sample">
+        <form class="note">
+          <label for="next">What should you do next?</label>
+          <input
+            id="next"
+            required
+            maxlength="90"
+            value="Test login after the token expires"
+            autocomplete="off"
+          />
+          <button type="submit">Pause for coffee ☕</button>
+        </form></template
+      >
+      <div class="yellow">
+        <section id="start">
+          <svg
+            class="fetch"
+            aria-hidden="true"
+            viewBox="0 0 250 105"
+            fill="none"
+            stroke="#171715"
+            stroke-width="4"
+            stroke-linecap="round"
+          >
+            <path
+              d="M7 80Q40 -42 97 74Q127 2 163 73Q180 44 199 65"
+              stroke-dasharray="5 10"
+            />
+            <g class="ball">
+              <circle cx="222" cy="68" r="25" fill="#a3d865" />
+              <path
+                d="M203 52q29 11 11 39m20 -44q-20 16 8 35"
+                stroke="#fffdf6"
+                stroke-width="5"
+              />
+              <circle cx="222" cy="68" r="25" />
+            </g>
+          </svg>
+          <h2>Field guide.</h2>
+          <p>
+            Get Snoopy running with Git and
+            <a href="https://bun.sh">Bun 1.3+</a>. You only need an API key for
+            AI features.
+          </p>
+          <details open>
+            <summary>Install Snoopy</summary>
+            <p>
+              From the folder containing this version of Snoopy, install
+              dependencies and link the command to your shell.
+            </p>
+            <div class="snippet">
+              <pre>
+bun install --frozen-lockfile
+bun link</pre>
+              <button>Copy</button>
+            </div>
+            <p>
+              If your shell can’t find <code>snoopy</code>, use
+              <code>bun run /path/to/Snoppy/index.ts</code> followed by the
+              command. Replace the path with your actual install location.
+            </p>
+          </details>
+          <details open>
+            <summary>Pause a task and come back later</summary>
+            <p>
+              In a Git project with at least one commit, save one next step per
+              branch. A new note replaces the last one.
+            </p>
+            <div class="snippet">
+              <pre>snoopy pause "Test login after the token expires"</pre>
+              <button>Copy</button>
+            </div>
+            <p>
+              Return to the same branch to see your note and unfinished files.
+              “Review first” highlights committed changes to paths you had in
+              progress. It doesn’t imply a conflict. Use
+              <code>snoopy forget</code> to clear the note.
+            </p>
+            <div class="snippet">
+              <pre>snoopy resume</pre>
+              <button>Copy</button>
+            </div>
+          </details>
+          <details>
+            <summary>Ask about code, make a plan or review edits</summary>
+            <p>
+              Set these variables in your shell or a local, ignored
+              <code>.env</code> file. Use your
+              <a href="https://openrouter.ai/">OpenRouter</a> key and a model
+              that supports tools.
+            </p>
+            <div class="snippet">
+              <pre>
+OPENROUTER_API_KEY=your_key
+OPENROUTER_DEFAULT_MODEL=your_model_id</pre>
+              <button>Copy</button>
+            </div>
+            <p>
+              Check the settings, then start the menu. Try asking “Where is the
+              login token validated?” Choose Plan to break down a change or
+              Agent to propose an edit. Select individual review to inspect
+              diffs and commands.
+            </p>
+            <div class="snippet">
+              <pre>
+snoopy doctor
+snoopy cli</pre>
+              <button>Copy</button>
+            </div>
+          </details>
+          <details>
+            <summary>Connect Telegram</summary>
+            <p>
+              Set <code>TELEGRAM_BOT_TOKEN</code> and your numeric
+              <code>TELEGRAM_OWNER_ID</code> alongside the AI settings. Start a
+              private chat with the bot, check setup, then select Telegram in
+              the launcher.
+            </p>
+            <div class="snippet">
+              <pre>
+snoopy doctor --telegram
+snoopy hi</pre>
+              <button>Copy</button>
+            </div>
+          </details>
+        </section>
+      </div>
+      <section id="faq">
+        <div class="trail" aria-hidden="true">
+          <img src="assets/paw.svg" alt="" /><img
+            src="assets/paw.svg"
+            alt=""
+          /><img src="assets/paw.svg" alt="" />
+        </div>
+        <h2>Questions? Shoot.</h2>
+        <details>
+          <summary>What does Snoopy remember?</summary>
+          <p>
+            Pause stores your note, branch reference hash, commit ID, timestamp
+            and working file metadata inside the local Git directory. No source
+            snapshots. Don’t include secrets in notes or shell commands. Resume
+            compares commits and checks file status, size and modification time.
+            A timestamp change can count as an edit, and some changes can be
+            missed.
+          </p>
+        </details>
+        <details>
+          <summary>Does my code stay on my machine?</summary>
+          <p>
+            The CLI runs locally. Prompts and relevant code can go to your
+            configured model through OpenRouter. Use a project you have
+            permission to share and review your provider’s data settings. Model
+            usage may cost money.
+          </p>
+        </details>
+        <details>
+          <summary>Can Snoopy edit files?</summary>
+          <p>
+            Agent Mode stages proposed changes for approval. Check the diff and
+            any commands before accepting. For a walkthrough without code edits,
+            choose Ask Mode.
+          </p>
+        </details>
+        <details>
+          <summary>What about Telegram and web search?</summary>
+          <p>
+            Both are optional. Set <code>TELEGRAM_BOT_TOKEN</code> and
+            <code>TELEGRAM_OWNER_ID</code> to use Telegram from the main menu.
+            Web tools use <code>FIRECRAWL_API_KEY</code>. See the
+            <a href="https://github.com/VedxntDev/Snoppy#readme">setup guide</a
+            >.
+          </p>
+        </details>
+      </section>
+    </main>
+    <div class="post">
+      <section id="feedback">
+        <svg
+          viewBox="0 0 220 200"
+          class="mail"
+          stroke="#171715"
+          stroke-width="5"
+          stroke-linejoin="round"
+          fill="#fffdf7"
+          aria-hidden="true"
+        >
+          <path d="M93 119v78h24v-78" fill="#dfa066" />
+          <path
+            d="M42 131V78Q42 38 78 38H154Q192 38 192 78V131Z"
+            fill="#ff5040"
+          />
+          <path d="M42 131V78Q42 38 78 38Q114 38 114 78V131Z" fill="#292724" />
+          <path d="M42 131L6 159H83L114 131Z" fill="#fe5142" />
+          <g class="letter">
+            <path d="M15 87L92 80 98 129 21 136Z" />
+            <path d="M15 87L58 111 92 80" fill="#ffe67e" />
+          </g>
+          <path d="M149 89V14H192V38H149" fill="#ffcf35" />
+          <circle cx="149" cy="89" r="7" fill="#ffe67e" />
+        </svg>
+        <h2>Drop us a line.</h2>
+        <p>
+          Found a bug? Missing a shortcut? Tell us what you were trying to do.
+        </p>
+        <form id="letter">
+          <label for="topic">I want to</label>
+          <select id="topic">
+            <option>Suggest a feature</option>
+            <option>Report a bug</option>
+            <option>Improve the docs</option>
+          </select>
+          <label for="message">Your feedback</label>
+          <textarea
+            id="message"
+            required
+            maxlength="500"
+            placeholder="I was switching branches when…"
+            rows="3"
+          ></textarea>
+          <p>
+            Opens a public GitHub issue draft for you to review. Leave out
+            secrets and private code.
+          </p>
+          <button class="cta">Review on GitHub ↗</button>
+        </form>
+      </section>
+    </div>
+    <footer>
+      <a class="brand" href="#top"><img src="assets/paw.svg" alt="" />Snoopy</a
+      ><a href="#top">Back to top ↑</a>
+    </footer>
+  </body>
 </html>

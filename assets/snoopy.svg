@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 680" fill="white" stroke="#171614" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+<title>Snoopy and Woodstock on the roof with a laptop</title>
+<defs>
+<pattern id="planks" width="280" height="69" patternUnits="userSpaceOnUse" patternTransform="rotate(-1)">
+<path d="M0 8Q98 6 280 8" stroke-width="4" fill="none"/>
+<path d="M67 23l65 -1m-31 8h10m78 21 42 -2m8 0h7M26 57l19 -1" stroke-width="2.5" fill="none"/>
+</pattern>
+<filter id="ink" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence baseFrequency=".055" numOctaves="3" result="n" seed="9"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+</defs>
+<g filter="url(#ink)">
+<!-- Doghouse -->
+<path fill="#ea382c" d="M64 538L599 416 671 539 672 692H66Z"/>
+<path fill="url(#planks)" d="M64 538L599 416 671 539 672 692H66Z"/>
+<path d="M476 687V559" fill="none"/>
+<path fill="#161513" d="M533 688V643C532 576 621 572 622 643L623 688"/>
+<path fill="#c22421" d="M25 564L151 412 603 409 711 550 696 562 598 446 508 586 15 594Z"/>
+<path fill="#ff4436" d="M149 400Q385 398 602 395L501 570Q243 569 11 579Z"/>
+<path fill="#ff4939" d="M603 395L713 537 702 556 599 426 507 584 501 570Z"/>
+<g fill="none" stroke-width="4">
+<path d="M100 462Q296 456 562 456M57 519Q337 512 532 512M599 427L604 409"/>
+<path stroke-width="2.8" d="M143 438l43 -1m-54 7 29 -1m102 -21 52 -1m-16 7h31m112 7 51 -1m-16 8h33M108 485l12 -1m22 16 72 -3m-28 -5h32m73 -16 89 -2m23 23 38 -1m-10 -7h23M64 557l64 -2m-8 -6h28m92 -13 33 -1m5 0 60 -2m44 20 39 -1m10 0h41"/>
+</g>
+<!-- Tail, back and haunch -->
+<path d="M469 339Q505 331 519 296C527 277 534 284 530 305Q519 355 471 370"/>
+<path d="M367 224C373 261 365 280 351 302Q315 371 396 386L482 384C513 342 446 292 429 222Z"/>
+<path fill="#161513" d="M440 269C414 268 420 315 468 317Q462 294 440 269Z"/>
+<path d="M430 343C463 313 503 363 483 389Q475 402 448 404L365 410C344 411 323 406 326 389Q328 376 351 377C349 366 364 363 381 369L412 378" />
+<path d="M344 380q-10 8-5 19m17-17q-9 11-3 20m61-23 15 3" fill="none" stroke-width="4"/>
+<!-- Red collar -->
+<path d="M349 229Q389 250 440 218L444 239Q383 269 346 245Z" fill="#ef3530"/>
+<!-- Snoopy -->
+<path d="M347 235C333 224 316 217 286 219C230 226 168 217 153 173C136 127 171 87 232 91C269 93 282 79 301 51C325 11 369 7 405 21C456 40 477 87 470 143C465 197 436 231 403 239Q376 249 347 235Z"/>
+<path fill="#121210" d="M432 94C462 85 479 102 486 124C493 152 508 176 500 199C489 231 461 232 438 213C410 191 412 168 421 145Q428 124 423 114Q418 103 432 94Z"/>
+<path d="M481 202l5-13m-15 23 2-8m-10 4-2-5m-17-8-6-10m-1-9-3-11m39-39 4 9m-8-16-5-6" stroke="#fff" stroke-width="2.5" fill="none"/>
+<path fill="#141311" d="M146 142C128 132 113 113 125 101C136 87 169 95 174 114Q178 133 146 142Z"/>
+<path d="M133 108q5-7 16-5" stroke="white" stroke-width="3" fill="none"/>
+<path d="M325 94q-5-23 10-30m18 26q-3-29 13-28" stroke-width="5" fill="none"/>
+<ellipse cx="329" cy="108" rx="4" ry="10" fill="#121210" stroke-width="2"/>
+<ellipse cx="356" cy="104" rx="4" ry="10" fill="#121210" stroke-width="2"/>
+<path d="M270 219Q347 217 385 167m-7 0q8-3 12 3" fill="none" stroke-width="5"/>
+<path d="M302 39q-4-9-16-11m30 0q1-10-7-16" fill="none" stroke-width="4"/>
+<!-- Keyboard -->
+<path d="M90 380L339 361 395 384 393 401 119 414Z" fill="#deddd6"/>
+<path d="M116 396L393 384m-122-10 64-4m-62 12 83-5" fill="none" stroke-width="4"/>
+<path d="M373 274Q346 285 310 321C286 305 261 319 269 338C251 342 266 365 285 357L321 355 374 320"/>
+<path d="M403 286Q374 328 333 346Q309 330 295 347Q277 355 291 370Q301 380 337 372C366 364 396 352 424 321"/>
+<path d="M299 347q8 0 12 9m-20 0q8-1 11 9m-31-27q6-1 11 6" fill="none" stroke-width="4"/>
+<path d="M123 411Q111 412 108 398L61 269Q57 255 72 253L220 249Q232 249 235 260L281 391 289 405Z" fill="#eff1ee"/>
+<path fill="#191916" stroke="none" d="M157 331c17-26 23-15 36 1q7 13-9 9l-15 1q-17 3-12-11"/>
+<g fill="#191916" stroke="none"><ellipse cx="149" cy="317" rx="5" ry="7"/><ellipse cx="160" cy="304" rx="5" ry="8"/><ellipse cx="174" cy="303" rx="5" ry="8"/><ellipse cx="186" cy="314" rx="5" ry="7"/></g>
+<!-- Woodstock -->
+<g stroke-width="4.5">
+<path fill="#ffda22" d="M571 350Q558 345 563 328Q545 328 538 317Q535 307 550 304L543 294 561 299 557 281 572 295 577 272 585 293 601 275 597 298 617 289 607 308 620 310 605 320Q607 342 587 347L599 365 615 357 606 375Q603 386 577 383Q563 378 571 350Z"/>
+<path d="M578 384l-4 13h-15m31-13-1 11h-8m-2-40q-6 20 14 14m-38-42 13-3m-2-14 1 6" fill="none"/>
+<path d="M618 335l16-9m-14 18h19M51 235l-16-16m35 3-4-24m-24 50-22-5" fill="none" stroke-width="5"/>
+</g>
+</g></svg>
