@@ -1,14 +1,3 @@
-const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-function pop(element) {
-  if (!reduced.matches)
-    element.animate(
-      [
-        { transform: "translateY(6px)", opacity: 0.45 },
-        { transform: "translateY(0)", opacity: 1 },
-      ],
-      { duration: 210 },
-    );
-}
 const pup = document.querySelector(".joke");
 const jokes = [
   "I saved<br>your spot!",
@@ -103,35 +92,6 @@ function show(index) {
 }
 modes.forEach((b, i) => (b.onclick = () => show(i)));
 show(0);
-document.querySelectorAll(".snippet button").forEach((button) => {
-  const pre = button.previousElementSibling;
-  button.setAttribute("aria-live", "polite");
-  button.onclick = async () => {
-    try {
-      await navigator.clipboard.writeText(pre.textContent);
-      button.textContent = "Copied!";
-    } catch {
-      const range = document.createRange();
-      range.selectNodeContents(pre);
-      const selection = getSelection();
-      selection.removeAllRanges();
-      selection.addRange(range);
-      button.textContent = "Selected";
-    }
-    setTimeout(() => (button.textContent = "Copy"), 2000);
-  };
-});
-const observer = new IntersectionObserver((entries) =>
-  entries.forEach((entry) => {
-    if (entry.isIntersecting) {
-      pop(entry.target);
-      observer.unobserve(entry.target);
-    }
-  }),
-);
-document
-  .querySelectorAll("h2, .terminal, li")
-  .forEach((el) => observer.observe(el));
 function burst(target) {
   if (reduced.matches) return;
   const rect = target.getBoundingClientRect();
@@ -202,3 +162,16 @@ plane.onclick = async () => {
   document.querySelector("#feedback").scrollIntoView();
   document.querySelector("#message").focus({ preventScroll: true });
 };
+
+const grassMotion = document.querySelector(".meadow");
+if (!reduced.matches) {
+  const scene = document.querySelector(".sky");
+  scene.addEventListener("pointermove", (event) => {
+    if (event.pointerType !== "mouse") return;
+    const offset = (event.clientX / window.innerWidth - 0.5) * 24;
+    grassMotion.style.transform = "translateX(" + offset + "px) scaleX(1.04)";
+    document
+      .querySelectorAll(".cloud")
+      .forEach((el, i) => (el.style.translate = -offset * (i + 1) + "px 0"));
+  });
+}

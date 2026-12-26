@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Snoopy | Setup and troubleshooting</title>
+    <meta
+      name="description"
+      content="Save the next step on each Git branch. Resume with a list of changes, then ask AI to explain code, plan or propose edits."
+    />
+    <link rel="icon" href="assets/paw.svg" />
+    <link
+      rel="preload"
+      href="assets/display.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="club.css" />
+    <script src="shared.js" defer></script>
+  </head>
+  <body class="docs">
+    <div class="mast" id="top">
+      <header>
+        <a class="brand" href="index.html"
+          ><img src="assets/paw.svg" alt="" />Snoopy</a
+        >
+        <nav aria-label="Main">
+          <a href="commands.html">Commands</a
+          ><a aria-current="page" href="docs.html">Docs</a
+          ><a href="index.html#demo">Playground</a
+          ><a href="index.html#feedback">Feedback</a>
+        </nav>
+        <a class="github" href="https://github.com/VedxntDev/Snoppy"
+          ><svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.24.79-.55v-2.14c-3.21.7-3.89-1.36-3.89-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.95.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.43-2.7 5.4-5.27 5.69.42.36.78 1.06.78 2.14v3.16c0 .31.21.67.8.55A11.5 11.5 0 0 0 12 .7"
+            /></svg
+          >GitHub <span>↗</span></a
+        >
+      </header>
+    </div>
+    <main>
+      <div class="yellow">
+        <section id="start">
+          <svg
+            class="fetch"
+            aria-hidden="true"
+            viewBox="0 0 250 105"
+            fill="none"
+            stroke="#171715"
+            stroke-width="4"
+            stroke-linecap="round"
+          >
+            <path
+              d="M7 80Q40 -42 97 74Q127 2 163 73Q180 44 199 65"
+              stroke-dasharray="5 10"
+            />
+            <g class="ball">
+              <circle cx="222" cy="68" r="25" fill="#a3d865" />
+              <path
+                d="M203 52q29 11 11 39m20 -44q-20 16 8 35"
+                stroke="#fffdf6"
+                stroke-width="5"
+              />
+              <circle cx="222" cy="68" r="25" />
+            </g>
+          </svg>
+          <h2>Field guide.</h2>
+          <p>
+            Get Snoopy running with Git and
+            <a href="https://bun.sh">Bun 1.3+</a>. You only need an API key for
+            AI features.
+          </p>
+          <label class="lookup"
+            >Find a guide<input
+              type="search"
+              placeholder="Try Telegram, Git or API key…"
+              id="find"
+          /></label>
+          <p id="matches" role="status"></p>
+          <details open>
+            <summary>Install Snoopy</summary>
+            <p>
+              Clone the project once. Install dependencies and link the command
+              to your shell. Already cloned it? Start at bun install inside the
+              project.
+            </p>
+            <div class="snippet">
+              <pre>
+git clone https://github.com/VedxntDev/Snoppy.git
+cd Snoppy
+bun install --frozen-lockfile
+bun link</pre>
+              <button>Copy</button>
+            </div>
+            <p>
+              If your shell can’t find <code>snoopy</code>, use
+              <code>bun run /path/to/Snoppy/index.ts</code> followed by the
+              command. Replace the path with your actual install location.
+            </p>
+          </details>
+          <details open>
+            <summary>Pause a task and come back later</summary>
+            <p>
+              In a Git project with at least one commit, save one next step per
+              branch. A new note replaces the last one.
+            </p>
+            <div class="snippet">
+              <pre>snoopy pause "Test login after the token expires"</pre>
+              <button>Copy</button>
+            </div>
+            <p>
+              Return to the same branch to see your note and unfinished files.
+              “Review first” highlights committed changes to paths you had in
+              progress. It doesn’t imply a conflict. Use
+              <code>snoopy forget</code> to clear the note.
+            </p>
+            <div class="snippet">
+              <pre>snoopy resume</pre>
+              <button>Copy</button>
+            </div>
+          </details>
+          <details>
+            <summary>Ask about code, make a plan or review edits</summary>
+            <p>
+              Set these variables in your shell or a local, ignored
+              <code>.env</code> file. Use your
+              <a href="https://openrouter.ai/">OpenRouter</a> key and a model
+              that supports tools.
+            </p>
+            <div class="snippet">
+              <pre>
+OPENROUTER_API_KEY=your_key
+OPENROUTER_DEFAULT_MODEL=your_model_id</pre>
+              <button>Copy</button>
+            </div>
+            <p>
+              Check the settings, then start the menu. Try asking “Where is the
+              login token validated?” Choose Plan to break down a change or
+              Agent to propose an edit. Select individual review to inspect
+              diffs and commands.
+            </p>
+            <div class="snippet">
+              <pre>
+snoopy doctor
+snoopy cli</pre>
+              <button>Copy</button>
+            </div>
+          </details>
+          <details>
+            <summary>Connect Telegram</summary>
+            <p>
+              Set <code>TELEGRAM_BOT_TOKEN</code> and your numeric
+              <code>TELEGRAM_OWNER_ID</code> alongside the AI settings. Start a
+              private chat with the bot, check setup, then select Telegram in
+              the launcher.
+            </p>
+            <div class="snippet">
+              <pre>
+snoopy doctor --telegram
+snoopy hi</pre>
+              <button>Copy</button>
+            </div>
+          </details>
+        </section>
+      </div>
+      <section id="fix">
+        <h2>Stuck? Try this.</h2>
+        <details>
+          <summary>My shell says “command not found”</summary>
+          <p>
+            Run <code>bun link</code> from the cloned Snoopy folder. Check that
+            Bun’s bin directory is on your PATH, then reopen the terminal. You
+            can also run the entry file directly.
+          </p>
+          <div class="snippet">
+            <pre>bun run index.ts hi</pre>
+            <button>Copy</button>
+          </div>
+        </details>
+        <details>
+          <summary>Resume can’t find my note</summary>
+          <p>
+            Check your branch and working directory. Notes belong to one branch
+            in one worktree. They stay local when you push. Detached HEAD notes
+            belong to that exact commit.
+          </p>
+          <div class="snippet">
+            <pre>git status --short --branch</pre>
+            <button>Copy</button>
+          </div>
+        </details>
+        <details>
+          <summary>Doctor passed but the model failed</summary>
+          <p>
+            Doctor checks local settings only. Check the provider key, account
+            balance and chosen model’s tool support. When you change
+            directories, the original .env may no longer load. Export the
+            variables in the shell you use for Snoopy.
+          </p>
+        </details>
+        <details>
+          <summary>What can I try without a key?</summary>
+          <p>
+            Run pause, resume and forget in a Git repository with a commit. Or
+            <a href="commands.html">play through all commands</a> with sample
+            data. Only the real AI workflows need provider access.
+          </p>
+        </details>
+      </section>
+      <section id="faq">
+        <div class="trail" aria-hidden="true">
+          <img src="assets/paw.svg" alt="" /><img
+            src="assets/paw.svg"
+            alt=""
+          /><img src="assets/paw.svg" alt="" />
+        </div>
+        <h2>Questions? Shoot.</h2>
+        <details>
+          <summary>What does Snoopy remember?</summary>
+          <p>
+            Pause stores your note, branch reference hash, commit ID, timestamp
+            and working file metadata inside the local Git directory. No source
+            snapshots. Don’t include secrets in notes or shell commands. Resume
+            compares commits and checks file status, size and modification time.
+            A timestamp change can count as an edit, and some changes can be
+            missed.
+          </p>
+        </details>
+        <details>
+          <summary>Does my code stay on my machine?</summary>
+          <p>
+            The CLI runs locally. Prompts and relevant code can go to your
+            configured model through OpenRouter. Use a project you have
+            permission to share and review your provider’s data settings. Model
+            usage may cost money.
+          </p>
+        </details>
+        <details>
+          <summary>Can Snoopy edit files?</summary>
+          <p>
+            Agent Mode stages proposed changes for approval. Check the diff and
+            any commands before accepting. For a walkthrough without code edits,
+            choose Ask Mode.
+          </p>
+        </details>
+        <details>
+          <summary>What about Telegram and web search?</summary>
+          <p>
+            Both are optional. Set <code>TELEGRAM_BOT_TOKEN</code> and
+            <code>TELEGRAM_OWNER_ID</code> to use Telegram from the main menu.
+            Web tools use <code>FIRECRAWL_API_KEY</code>. See the
+            <a href="https://github.com/VedxntDev/Snoppy#readme">setup guide</a
+            >.
+          </p>
+        </details>
+      </section>
+      <section class="end">
+        <a class="cta" href="commands.html">Try the commands →</a>
+      </section>
+    </main>
+    <footer>
+      <a class="brand" href="index.html"
+        ><img src="assets/paw.svg" alt="" />Snoopy</a
+      ><a href="#top">Back to top ↑</a>
+    </footer>
+  </body>
+</html>

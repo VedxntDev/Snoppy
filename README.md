@@ -52,6 +52,6 @@ Prompts and code excerpts may be sent to model providers. Provider fees may appl
 
 ## Development
 
-Run `bun run check` for type checking and offline tests. Open `index.html` for the static landing page. Its examples are scripted and do not contact an AI provider. Deploy only the page, stylesheet, site script and assets directory.
+Run `bun run check` for type checking and offline tests. Open [the homepage](index.html), [Command Club](commands.html) or [the searchable guide](docs.html). Its examples are scripted and do not contact an AI provider. The build in vercel.json publishes the three pages, styles, browser scripts and artwork.
 
 See [the product strategy and implementation plan](PRODUCT.md) for rollout gates, GTM experiments and remaining reliability work.
