@@ -1,3 +1,4 @@
+import { budget } from "../../ai/budget";
 import {
   Output,
   extractJsonMiddleware,
@@ -104,41 +105,44 @@ const PLAN_INSTRUCTIONS = (codebase: string, hasWeb: boolean) =>
     "Keep it short: 1–15 steps.",
   ].join("\n");
 
-export async function generatePlan(goal: string) {
+export async function generatePlan(goal: string, limits = budget()) {
   const config = defaultAgentConfig();
   const tracker = new ActionTracker();
   const executor = new ToolExecutor(tracker, config);
 
-
   const hasWeb = !!process.env.FIRECRAWL_API_KEY?.trim();
   const model = wrapLanguageModel({
-    model:getAgentModel(),
-    middleware:extractJsonMiddleware()
-  })
+    model: getAgentModel(),
+    middleware: extractJsonMiddleware(),
+  });
 
-
-  const tools = { ...readOnlyTools(executor) , ...(hasWeb ? createWebTools(tracker) : {}) };
+  const tools = {
+    ...readOnlyTools(executor),
+    ...(hasWeb ? createWebTools(tracker) : {}),
+  };
 
   console.log(chalk.cyan("\n🔍 Researching & drafting a plan…\n"));
 
   const result = await generateText({
+    ...limits,
+    abortSignal: AbortSignal.timeout(120000),
     model,
     tools,
-    stopWhen:stepCountIs(20),
-    system:PLAN_INSTRUCTIONS(config.codebasePath , hasWeb),
-    prompt:`User goal: \n${goal}`,
-    output:Output.object({schema:planSchema})
+    stopWhen: stepCountIs(20),
+    system: PLAN_INSTRUCTIONS(config.codebasePath, hasWeb),
+    prompt: `User goal: \n${goal}`,
+    output: Output.object({ schema: planSchema }),
   });
 
   const validated = planSchema.parse(result.output);
 
-  const steps:PlanStep[] = validated.steps.map((s , i)=>({
-    id:`step-${i+1}`,
-    title:s.title,
-    description:s.description,
-    hints:s.hints,
-    complexity:s.complexity
+  const steps: PlanStep[] = validated.steps.map((s, i) => ({
+    id: `step-${i + 1}`,
+    title: s.title,
+    description: s.description,
+    hints: s.hints,
+    complexity: s.complexity,
   }));
 
-  return {goal , researchSummary:validated.researchSummary , steps}
+  return { goal, researchSummary: validated.researchSummary, steps };
 }

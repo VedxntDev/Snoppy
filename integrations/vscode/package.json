@@ -1,0 +1,6 @@
+{
+ "name":"snoopy-local","publisher":"vedxntdev","displayName":"Snoopy Local","version":"0.1.0","engines":{"vscode":"^1.85.0"},
+ "main":"./extension.cjs","capabilities":{"untrustedWorkspaces":{"supported":false}},
+ "contributes":{"commands":[{"command":"snoopy.resume","title":"Snoopy: Resume Git Task"},{"command":"snoopy.pause","title":"Snoopy: Pause Git Task"}],
+ "configuration":{"title":"Snoopy","properties":{"snoopy.executable":{"type":"string","scope":"machine","default":"snoopy","description":"Snoopy executable on PATH or its absolute path."}}}}
+}

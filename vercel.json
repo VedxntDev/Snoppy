@@ -1,6 +1,6 @@
 {
   "framework": null,
   "installCommand": "",
-  "buildCommand": "mkdir -p dist/assets && cp index.html commands.html docs.html style.css club.css story.css story.js site.js shared.js commands.js dist/ && cp assets/*.svg assets/*.woff2 assets/*-LICENSE.txt dist/assets/",
-  "outputDirectory": "dist"
+  "buildCommand": "mkdir -p dist/site/assets && cp index.html commands.html docs.html style.css club.css story.css story.js site.js shared.js commands.js dist/site/ && cp assets/*.svg assets/*.woff2 assets/*-LICENSE.txt dist/site/assets/",
+  "outputDirectory": "dist/site"
 }

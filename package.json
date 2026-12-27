@@ -1,6 +1,12 @@
 {
   "name": "snoopy-cli",
-  "scripts": { "check": "tsc --noEmit && bun test" },
+  "scripts": {
+    "check": "tsc --noEmit && bun test --isolate",
+    "build:cli": "bun build --compile index.ts --outfile dist/snoopy",
+    "build:site": "mkdir -p dist/site/assets && cp index.html commands.html docs.html style.css club.css story.css story.js site.js shared.js commands.js dist/site/ && cp assets/*.svg assets/*.woff2 assets/*-LICENSE.txt dist/site/assets/",
+    "setup": "bun install --frozen-lockfile && bun link",
+    "demo": "sh scripts/demo.sh"
+  },
   "module": "index.ts",
   "type": "module",
   "private": true,
@@ -29,5 +35,6 @@
     "marked": "^18.0.7",
     "marked-terminal": "^7.3.0",
     "telegraf": "^4.16.3"
-  }
+  },
+  "version": "0.1.0"
 }

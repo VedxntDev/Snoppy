@@ -37,17 +37,17 @@ mock.module("../modes/agent/approval", () => ({
 mock.module("../modes/agent/agent-tools", () => ({
   createAgentTools: () => ({}),
 }));
-mock.module("../modes/agent/tool-executor", () => ({
-  ToolExecutor: class {
-    applyApprovedFromTracker() {
-      events.push("apply");
-      return { errors: [] };
-    }
-    clearStaging() {
-      events.push("clear");
-    }
+import { ToolExecutor } from "../modes/agent/tool-executor";
+import { spyOn } from "bun:test";
+spyOn(ToolExecutor.prototype, "applyApprovedFromTracker").mockImplementation(
+  () => {
+    events.push("apply");
+    return { errors: [], outcomes: [] };
   },
-}));
+);
+spyOn(ToolExecutor.prototype, "clearStaging").mockImplementation(() => {
+  events.push("clear");
+});
 mock.module("../ai/ai.config", () => ({ getAgentModel: () => ({}) }));
 mock.module("../modes/plan/web-tools", () => ({
   createWebTools: () => {

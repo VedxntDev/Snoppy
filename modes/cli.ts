@@ -14,7 +14,7 @@ export async function runCliMode() {
     const mode = await select({
       message: "Choose CLI sub-mode",
       options: [
-        { value: "agent", label: "Agent Mode" },
+        { value: "agent", label: "Agent Mode (experimental)" },
         { value: "plan", label: "Plan Mode" },
         { value: "ask", label: "Ask Mode" },
         { value: "back", label: "Exit" },

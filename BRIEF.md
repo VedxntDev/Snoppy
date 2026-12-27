@@ -62,3 +62,7 @@ This is a differentiation hypothesis. Validate it with developers who actually s
 Pause stores plaintext notes, commit ID, time and file metadata under the worktree’s Git directory. It does not save source snapshots, stash changes, fetch a remote or sync devices. Shell history may retain a note. Avoid secrets. Resume compares the two committed trees and local path metadata. Timestamps can create false positives and metadata can miss edits. Renames appear as separate paths. Each list shows up to eight paths and an overflow count. Switching branches, deleting a branch or renaming one does not migrate its note. Use forget before removing a branch.
 
 For setup see [README](README.md). For rollout, pilot design and engineering work see [the product plan](PRODUCT.md).
+
+## 0.1.0 update
+
+Resume also works when you forgot to pause. It shows the current local commit and working changes without guessing what you intended. Ask directly with `snoopy ask`, preview a handoff with `snoopy handoff`, or record a historical result with `snoopy check -- git diff --check`. The CLI supports an interactive pause, a shell shortcut and an optional checkpoint-only AI preview. The [current installation guide](README.md) supersedes the earlier prototype assumptions. Telegram defaults to read-only.

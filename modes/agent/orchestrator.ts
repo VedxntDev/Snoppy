@@ -1,5 +1,6 @@
+import { budget } from "../../ai/budget";
 import { isCancel } from "@clack/core";
-import chalk  from "chalk";
+import chalk from "chalk";
 import { text } from "@clack/prompts";
 import { defaultAgentConfig } from "./types";
 import { ActionTracker } from "./action-tracker";
@@ -11,68 +12,59 @@ import { getAgentModel } from "../../ai";
 import { runApprovalFlow } from "./approval";
 
 export async function runAgentMode() {
-    console.log(chalk.bold("\n🤖 Agent Mode\n"));
-    const goal = await text({
-        message: "What should I change?",
-        placeholder: "Concrete task for this codebase...",
-    });
+  console.log(chalk.bold("\n🤖 Agent Mode\n"));
+  const goal = await text({
+    message: "What should I change?",
+    placeholder: "Concrete task for this codebase...",
+  });
 
-    if (isCancel(goal) || !goal.trim()) return;
+  if (isCancel(goal) || !goal.trim()) return;
 
+  const config = defaultAgentConfig();
+  const tracker = new ActionTracker();
+  const executor = new ToolExecutor(tracker, config);
+  const tools = createAgentTools(executor);
 
-    const config = defaultAgentConfig();
-    const tracker = new ActionTracker();
-    const executor = new ToolExecutor(tracker, config);
-    const tools = createAgentTools(executor);
+  const agent = new ToolLoopAgent({
+    ...budget(),
+    model: getAgentModel(),
+    stopWhen: stepCountIs(40),
+    instructions: [
+      `Workspace root: ${config.codebasePath}`,
+      "All mutations are staged until approval.",
+    ].join("\n"),
+    tools,
+  });
 
+  const result = await agent.generate({
+    abortSignal: AbortSignal.timeout(120000),
+    prompt: goal.trim(),
+    onStepFinish: ({ toolCalls }) => {
+      for (const tc of toolCalls) {
+        const preview = JSON.stringify(tc.input).slice(0, 160);
+        console.log(
+          chalk.green("  ✓"),
+          chalk.bold(String(tc.toolName)),
+          chalk.dim(preview + (preview.length >= 160 ? "..." : "")),
+        );
+      }
+    },
+  });
 
-    const agent = new ToolLoopAgent({
-        model: getAgentModel(),
-        stopWhen: stepCountIs(40),
-        instructions: [
-            `Workspace root: ${config.codebasePath}`,
-            "All mutations are staged until approval.",
-        ].join("\n"),
-        tools,
-    });
+  if (result.text?.trim()) console.log(renderTerminalMarkdown(result.text));
 
-    const result = await agent.generate({
-        prompt: goal.trim(),
-        onStepFinish: ({ toolCalls }) => {
-            for (const tc of toolCalls) {
-                const preview = JSON.stringify(tc.input).slice(0, 160);
-                console.log(
-                    chalk.green("  ✓"),
-                    chalk.bold(String(tc.toolName)),
-                    chalk.dim(preview + (preview.length >= 160 ? "..." : "")),
-                );
-            }
-        },
-    });
+  const ok = await runApprovalFlow(tracker);
+  if (!ok) return executor.clearStaging();
 
+  const { errors } = executor.applyApprovedFromTracker();
 
-    if (result.text?.trim()) console.log(renderTerminalMarkdown(result.text));
+  if (errors.length) {
+    process.exitCode = 1;
+    console.log(chalk.red("\nSome operations reported errors:\n"));
+    for (const e of errors) console.log(chalk.red(`  • ${e}`));
+  } else {
+    console.log(chalk.green("\n✓ Applied.\n"));
+  }
 
-    const ok = await runApprovalFlow(tracker);
-    if (!ok) return executor.clearStaging();  
-
-
-    const { errors } = executor.applyApprovedFromTracker();
-
-
-
-    if (errors.length) {
-        console.log(chalk.red("\nSome operations reported errors:\n"));
-        for (const e of errors) console.log(chalk.red(`  • ${e}`));
-    }
-
-    else{
-       console.log(chalk.green('\n✓ Applied.\n'));
-    }
-
-
-    executor.clearStaging()
-
-    
-    
+  executor.clearStaging();
 }

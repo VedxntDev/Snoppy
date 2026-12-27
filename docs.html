@@ -85,15 +85,14 @@
             <summary>Install Snoopy</summary>
             <p>
               Clone the project once. Install dependencies and link the command
-              to your shell. Already cloned it? Start at bun install inside the
-              project.
+              to your shell. Already cloned it? Start at bun run setup inside
+              the project.
             </p>
             <div class="snippet">
               <pre>
 git clone https://github.com/VedxntDev/Snoppy.git
 cd Snoppy
-bun install --frozen-lockfile
-bun link</pre>
+bun run setup</pre>
               <button>Copy</button>
             </div>
             <p>
@@ -116,12 +115,48 @@ bun link</pre>
               Return to the same branch to see your note and unfinished files.
               “Review first” highlights committed changes to paths you had in
               progress. It doesn’t imply a conflict. Use
-              <code>snoopy forget</code> to clear the note.
+              <code>snoopy forget</code> to clear the note and last check.
             </p>
             <div class="snippet">
               <pre>snoopy resume</pre>
               <button>Copy</button>
             </div>
+          </details>
+          <details>
+            <summary>Forgot to pause? Start here</summary>
+            <p>
+              Run Resume from a Git directory to see your latest commit and
+              local work, even without a note. Use an exact repository-relative
+              path after --diff to focus on one file. The default preview
+              prioritizes overlaps.
+            </p>
+            <div class="snippet">
+              <pre>
+snoopy resume --diff
+snoopy resume --all
+snoopy resume --json</pre>
+              <button>Copy</button>
+            </div>
+          </details>
+          <details>
+            <summary>Record checks and prepare a handoff</summary>
+            <p>
+              Run a trusted command after --. Check saves the status and commit
+              without storing output or arguments. List shows local records.
+              Handoff prints counts and check history without paths or notes.
+              Nothing is posted.
+            </p>
+            <div class="snippet">
+              <pre>
+snoopy check -- git diff --check
+snoopy list
+snoopy handoff</pre>
+              <button>Copy</button>
+            </div>
+            <p>
+              Use <code>snoopy prune --days 30</code> to delete records older
+              than 30 days in this worktree.
+            </p>
           </details>
           <details>
             <summary>Ask about code, make a plan or review edits</summary>
@@ -151,12 +186,31 @@ snoopy cli</pre>
             </div>
           </details>
           <details>
+            <summary>Ask directly or share a checkpoint</summary>
+            <p>
+              Direct Ask can read repository files. Resume with --ask shows the
+              exact report before sending it for advice without additional
+              tools. Review the content and remove secrets before sharing.
+            </p>
+            <div class="snippet">
+              <pre>snoopy ask "Where is login handled?"</pre>
+              <button>Copy</button>
+            </div>
+            <div class="snippet">
+              <pre>snoopy resume --ask</pre>
+              <button>Copy</button>
+            </div>
+          </details>
+          <details>
             <summary>Connect Telegram</summary>
             <p>
               Set <code>TELEGRAM_BOT_TOKEN</code> and your numeric
               <code>TELEGRAM_OWNER_ID</code> alongside the AI settings. Start a
               private chat with the bot, check setup, then select Telegram in
-              the launcher.
+              the launcher. The default session is read-only. Use
+              <code>snoopy telegram --allow-edits</code> only for trusted file
+              changes. Approvals expire after five minutes. Remote shell
+              commands are disabled.
             </p>
             <div class="snippet">
               <pre>
@@ -222,8 +276,8 @@ snoopy hi</pre>
         <details>
           <summary>What does Snoopy remember?</summary>
           <p>
-            Pause stores your note, branch reference hash, commit ID, timestamp
-            and working file metadata inside the local Git directory. No source
+            Pause stores your note, branch name, commit ID, timestamp and
+            working file metadata inside the local Git directory. No source
             snapshots. Don’t include secrets in notes or shell commands. Resume
             compares commits and checks file status, size and modification time.
             A timestamp change can count as an edit, and some changes can be

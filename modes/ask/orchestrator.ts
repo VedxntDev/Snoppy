@@ -1,3 +1,4 @@
+import { budget } from "../../ai/budget";
 import chalk from "chalk";
 import { confirm, isCancel, text } from "@clack/prompts";
 import { ToolLoopAgent, stepCountIs, tool } from "ai";
@@ -18,7 +19,12 @@ function createAskTools(executor: ToolExecutor) {
       inputSchema: z.object({
         path: z.string().describe("Relative file path"),
       }),
-      execute: async ({ path: p }) => executor.readFile(p),
+      execute: async ({ path: p }) =>
+        executor
+          .readFile(p)
+          .split("\n")
+          .map((line, i) => String(i + 1) + " " + line)
+          .join("\n"),
     }),
 
     list_files: tool({
@@ -76,14 +82,15 @@ function asMd(question: string, answer: string): string {
   return `# Ask Mode\n\n## Question\n\n${question.trim()}\n\n## Answer\n\n${answer.trim()}\n`;
 }
 
-export async function runAskMode() {
+export async function runAskMode(direct?: string, contextOnly = false) {
   console.log(chalk.bold("\n❓ Ask Mode\n"));
 
-  const question = await text({ message: "What do you want to ask?" });
+  const question =
+    direct ?? (await text({ message: "What do you want to ask?" }));
   if (isCancel(question) || !question.trim()) return;
 
   const config = defaultAgentConfig();
-  config.tools.allowFileCreation = true;
+
   config.tools.allowFileModification = false;
   config.tools.allowFolderCreation = false;
   config.tools.allowShellExecution = false;
@@ -91,45 +98,57 @@ export async function runAskMode() {
   const tracker = new ActionTracker();
   const executor = new ToolExecutor(tracker, config);
 
-
-  const tools = {
-    ...createAskTools(executor),
-    ...(process.env.FIRECRAWL_API_KEY?.trim() ? createWebTools(tracker) : {})
-  };
+  const tools = contextOnly
+    ? {}
+    : {
+        ...createAskTools(executor),
+        ...(process.env.FIRECRAWL_API_KEY?.trim()
+          ? createWebTools(tracker)
+          : {}),
+      };
 
   const agent = new ToolLoopAgent({
+    ...budget(),
     model: getAgentModel(),
     stopWhen: stepCountIs(20),
+    instructions:
+      "Use file:line references for code claims when available. State uncertainty explicitly.",
     tools,
   });
 
-  const result = await agent.generate({ prompt: question.trim() });
+  const result = await agent.generate({
+    abortSignal: AbortSignal.timeout(120000),
+    prompt: question.trim(),
+  });
   const answer = result.text?.trim() || "(no answer)";
   console.log("\n" + renderTerminalMarkdown(answer) + "\n");
 
+  if (direct !== undefined || !config.tools.allowFileCreation) return;
   const wantsSave = await confirm({
-    message:"Save this answer to a .md file in the current directory?",
-    initialValue:false,
+    message: "Save this answer to a .md file in the current directory?",
+    initialValue: false,
   });
   if (isCancel(wantsSave) || !wantsSave) return;
 
   const filename = await text({
-    message:"Filename",
-    initialValue:"ask.md",
-     validate: (v) => {
-      const s = (v ?? '').trim();
-      if (!s) return 'Required';
-      if (s.includes('..') || s.includes('/') || s.includes('\\')) return 'No paths';
-      if (!s.toLowerCase().endsWith('.md')) return 'Must end with .md';
+    message: "Filename",
+    initialValue: "ask.md",
+    validate: (v) => {
+      const s = (v ?? "").trim();
+      if (!s) return "Required";
+      if (s.includes("..") || s.includes("/") || s.includes("\\"))
+        return "No paths";
+      if (!s.toLowerCase().endsWith(".md")) return "Must end with .md";
     },
-  })
+  });
 
-  if(isCancel(filename)) return;
+  if (isCancel(filename)) return;
 
-  executor.createFile(filename , asMd(question , answer));
+  executor.createFile(filename, asMd(question, answer));
   const ok = await runApprovalFlow(tracker);
-  if(!ok) return executor.clearStaging();
+  if (!ok) return executor.clearStaging();
 
-  executor.applyApprovedFromTracker();
+  const { errors } = executor.applyApprovedFromTracker();
+  if (errors.length) throw Error(errors.join("\n"));
   executor.clearStaging();
 }

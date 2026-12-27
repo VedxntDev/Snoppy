@@ -18,7 +18,7 @@ export function composeBeforeAfter(sorted: ActionLog[]): {
   const first = sorted[0]!;
   const last = sorted[sorted.length - 1]!;
   if (last.type === "file_delete")
-    return { before: last.details.before ?? "", after: "" };
+    return { before: first.details.before ?? "", after: "" };
   const before =
     first.type === "file_create" ? "" : (first.details.before ?? "");
   const after = last.details.after ?? "";

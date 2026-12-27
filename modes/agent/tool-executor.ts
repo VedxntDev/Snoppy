@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { homedir } from "node:os";
@@ -46,17 +47,26 @@ export class ToolExecutor {
     if (relCheck.startsWith("..") || path.isAbsolute(relCheck)) {
       throw new Error(`Path escapes workspace: ${rel}`);
     }
+    if (path.isAbsolute(rel)) throw Error("Use repository-relative paths");
+    this.assertNotExcluded(relCheck, "workspace");
+    let current = root;
+    for (const part of relCheck.split(path.sep).filter(Boolean)) {
+      current = path.join(current, part);
+      if (fs.lstatSync(current, { throwIfNoEntry: false })?.isSymbolicLink())
+        throw Error("Symlink refused: " + rel);
+    }
     return abs;
   }
 
   private excluded(relPath: string): boolean {
     const norm = this.norm(relPath);
-    const segments = norm.split("/");
+    const segments = norm.toLowerCase().split("/");
     const base = segments[segments.length - 1] ?? "";
 
     for (const pat of this.config.excludePatterns) {
       if (pat === "*.log" && base.endsWith(".log")) return true;
-      if (pat === ".env*" && base.startsWith(".env")) return true;
+      if (pat === ".env*" && segments.some((x) => x.startsWith(".env")))
+        return true;
       if (pat.includes("*")) continue;
       if (segments.includes(pat) || norm === pat || norm.startsWith(`${pat}/`))
         return true;
@@ -70,26 +80,31 @@ export class ToolExecutor {
     }
   }
 
+  private diskText(rel: string) {
+    const abs = this.resolveSafe(rel);
+    const stat = fs.lstatSync(abs, { throwIfNoEntry: false });
+    if (!stat) return undefined;
+    if (
+      !stat.isFile() ||
+      stat.nlink > 1 ||
+      stat.size > this.config.maxFileSizeToRead
+    )
+      throw Error("Not a supported file or too large: " + rel);
+    const data = fs.readFileSync(abs);
+    if (data.includes(0) || !Buffer.from(data.toString()).equals(data))
+      throw Error("Not UTF-8 text: " + rel);
+    return data.toString();
+  }
   getEffectiveText(rel: string): string | undefined {
+    this.resolveSafe(rel);
     const key = this.norm(rel);
     if (this.deleted.has(key)) return undefined;
-    if (this.overlay.has(key)) return this.overlay.get(key);
-    const abs = this.resolveSafe(rel);
-    if (!fs.existsSync(abs) || !fs.statSync(abs).isFile()) return undefined;
-    return fs.readFileSync(abs, "utf8");
+    return this.overlay.get(key) ?? this.diskText(rel);
   }
 
   readFile(rel: string): string {
-    this.assertNotExcluded(rel, "read_file");
-    const abs = this.resolveSafe(rel);
-    if (!fs.existsSync(abs) || !fs.statSync(abs).isFile()) {
-      throw new Error(`File not found: ${rel}`);
-    }
-    const st = fs.statSync(abs);
-    if (st.size > this.config.maxFileSizeToRead) {
-      throw new Error(`File too large: ${rel}`);
-    }
-    const text = fs.readFileSync(abs, "utf8");
+    const text = this.getEffectiveText(rel);
+    if (text === undefined) throw Error("File not found: " + rel);
     this.tracker.log({
       type: "code_analysis",
       path: this.norm(rel),
@@ -103,11 +118,14 @@ export class ToolExecutor {
     if (!this.config.tools.allowFileCreation)
       throw new Error("File creation disabled");
     this.assertNotExcluded(rel, "create_file");
+    if (this.overlay.has(this.norm(rel))) throw Error("File already staged");
     const key = this.norm(rel);
     const abs = this.resolveSafe(rel);
     if (fs.existsSync(abs) && !this.deleted.has(key)) {
       throw new Error(`create_file: already exists: ${rel}`);
     }
+    if (Buffer.byteLength(content) > this.config.maxFileSizeToRead)
+      throw Error("Content too large");
     this.deleted.delete(key);
     this.overlay.set(key, content);
     this.tracker.log({
@@ -127,6 +145,8 @@ export class ToolExecutor {
     if (before === undefined)
       throw new Error(`modify_file: file not found: ${rel}`);
     const key = this.norm(rel);
+    if (Buffer.byteLength(content) > this.config.maxFileSizeToRead)
+      throw Error("Content too large");
     this.overlay.set(key, content);
     this.tracker.log({
       type: "file_modify",
@@ -159,7 +179,7 @@ export class ToolExecutor {
   createFolder(rel: string): string {
     if (!this.config.tools.allowFolderCreation)
       throw new Error("Folder creation disabled");
-    this.assertNotExcluded(rel, "create_folder");
+    this.resolveSafe(rel);
     const key = this.norm(rel);
     this.tracker.log({
       type: "folder_create",
@@ -181,7 +201,7 @@ export class ToolExecutor {
       for (const ent of entries) {
         const full = path.join(dir, ent.name);
         const relP = path.relative(this.config.codebasePath, full);
-        if (this.excluded(relP)) continue;
+        if (ent.isSymbolicLink() || this.excluded(relP)) continue;
         if (ent.isDirectory()) {
           lines.push(`${prefix}${ent.name}/`);
           if (recursive) walk(full, `${prefix}${ent.name}/`);
@@ -233,12 +253,17 @@ export class ToolExecutor {
           .relative(this.config.codebasePath, full)
           .split(path.sep)
           .join("/");
-        if (this.excluded(relP)) continue;
+        if (ent.isSymbolicLink() || this.excluded(relP)) continue;
         if (ent.isDirectory()) walk(full);
         else if (nameRe.test(relP) || nameRe.test(ent.name)) {
           if (contentQuery) {
             if (!isProbablyTextFile(full)) continue;
-            const text = fs.readFileSync(full, "utf8");
+            if (
+              !ent.isFile() ||
+              fs.statSync(full).size > this.config.maxFileSizeToRead
+            )
+              continue;
+            const text = this.getEffectiveText(relP) ?? "";
             if (!text.includes(contentQuery)) continue;
           }
           results.push(relP);
@@ -276,7 +301,7 @@ export class ToolExecutor {
       for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
         const full = path.join(dir, ent.name);
         const relP = path.relative(this.config.codebasePath, full);
-        if (this.excluded(relP)) continue;
+        if (ent.isSymbolicLink() || this.excluded(relP)) continue;
         if (ent.isDirectory()) {
           dirs++;
           walk(full);
@@ -349,10 +374,16 @@ export class ToolExecutor {
       ? path.normalize(skillPath)
       : path.normalize(path.resolve(this.config.codebasePath, skillPath));
     const allowed = this.skillRoots().some((root) => {
-      const r = path.resolve(root);
-      return abs === r || abs.startsWith(r + path.sep);
+      if (!fs.existsSync(root)) return false;
+      const r = fs.realpathSync(root);
+      return (
+        path.basename(abs) === "SKILL.md" &&
+        fs.realpathSync(abs).startsWith(r + path.sep)
+      );
     });
     if (!allowed) throw new Error("read_skill: outside skill roots");
+    if (fs.statSync(abs).size > this.config.maxFileSizeToRead)
+      throw Error("Skill too large");
     const text = fs.readFileSync(abs, "utf8");
     this.tracker.log({
       type: "code_analysis",
@@ -363,67 +394,97 @@ export class ToolExecutor {
     return text;
   }
 
-  applyApprovedFromTracker(): { errors: string[] } {
-    const errors: string[] = [];
-    const all = [...this.tracker.getActions()];
-
-    for (const a of all.filter(
-      (x) => x.type === "folder_create" && x.status === "approved",
-    )) {
-      try {
+  applyApprovedFromTracker() {
+    const errors: string[] = [],
+      outcomes: string[] = [];
+    const all = this.tracker.getActions();
+    const approved = all.filter((a) => a.status === "approved");
+    const files = new Map<string, ActionLog[]>();
+    for (const a of approved)
+      if (a.type.startsWith("file_")) {
+        const key = this.norm(a.path);
+        const group = files.get(key) ?? [];
+        group.push(a);
+        files.set(key, group);
+      }
+    const validate = (key: string, group: ActionLog[]) => {
+      const original = group[0]!;
+      if (this.diskText(key) !== original.details.before)
+        throw Error("File changed since review: " + key);
+    };
+    const finish = (a: ActionLog) => {
+      this.tracker.updateStatus(a.id, "executed", true);
+      outcomes.push("Applied " + a.type + " " + a.path);
+    };
+    try {
+      for (const [key, group] of files) validate(key, group);
+      for (const a of approved.filter((x) => x.type === "folder_create")) {
         fs.mkdirSync(this.resolveSafe(a.path), { recursive: true });
-      } catch (e) {
-        errors.push(String(e));
+        finish(a);
       }
-    }
-
-    const fileOps = all
-      .filter(
-        (a) =>
-          (a.type === "file_create" ||
-            a.type === "file_modify" ||
-            a.type === "file_delete") &&
-          a.status === "approved",
-      )
-      .sort((a, b) => a.timestamp.getTime() - b.timestamp.getTime());
-
-    const lastByPath = new Map<string, ActionLog>();
-    for (const a of fileOps) lastByPath.set(this.norm(a.path), a);
-
-    for (const [p, a] of lastByPath) {
-      try {
-        if (a.type === "file_delete")
-          fs.rmSync(this.resolveSafe(p), { force: true });
+      for (const [key, group] of files) {
+        const final = group.at(-1)!;
+        const target = this.resolveSafe(key);
+        validate(key, group);
+        if (final.type === "file_delete") fs.rmSync(target, { force: true });
         else {
-          const target = this.resolveSafe(p);
           fs.mkdirSync(path.dirname(target), { recursive: true });
-          fs.writeFileSync(target, a.details.after ?? "", "utf8");
+          const tmp = path.join(
+            path.dirname(target),
+            ".snoopy-" + randomUUID(),
+          );
+          try {
+            const stat = fs.statSync(target, { throwIfNoEntry: false });
+            fs.writeFileSync(tmp, final.details.after ?? "", {
+              flag: "wx",
+              mode: stat?.mode ?? 0o600,
+            });
+            validate(key, group);
+            if (stat) fs.renameSync(tmp, target);
+            else fs.linkSync(tmp, target);
+          } finally {
+            fs.rmSync(tmp, { force: true });
+          }
         }
-      } catch (e) {
-        errors.push(String(e));
+        group.forEach(finish);
       }
+      for (const a of approved.filter((x) => x.type === "tool_execute")) {
+        if (all.some((x) => x.status === "rejected" || x.status === "pending"))
+          throw Error("Shell skipped because another action was not approved.");
+        const r = spawnSync(a.details.command!, {
+          shell: true,
+          cwd: this.config.codebasePath,
+          encoding: "utf8",
+          timeout: 120000,
+          maxBuffer: 1024 * 1024,
+        });
+        if (r.error || r.status !== 0) {
+          const detail = (r.stderr || r.stdout || "")
+            .slice(-1000)
+            .replace(/[\x00-\x1f]/g, " ");
+          throw Error(
+            "Shell failed: " +
+              (r.error?.message ?? r.signal ?? r.status) +
+              " " +
+              detail,
+          );
+        }
+        finish(a);
+      }
+    } catch (error) {
+      errors.push(String(error));
+      for (const a of approved)
+        if (a.status === "approved") {
+          this.tracker.updateStatus(a.id, "rejected", false);
+          outcomes.push("Failed or skipped " + a.type + " " + a.path);
+        }
+      errors.push(...outcomes);
     }
-
-    for (const a of all.filter(
-      (x) => x.type === "tool_execute" && x.status === "approved",
-    )) {
-      const cmd = a.details.command;
-      if (!cmd) continue;
-      const r = spawnSync(cmd, {
-        shell: true,
-        cwd: this.config.codebasePath,
-        encoding: "utf8",
-        maxBuffer: 16 * 1024 * 1024,
-      });
-      if (r.status && r.status !== 0)
-        errors.push(`shell exit ${r.status}: ${cmd}`);
-    }
-
-    return { errors };
+    return { errors, outcomes };
   }
 
-  clearStaging():void{
-    this.overlay.clear()
-    this.deleted.clear()
+  clearStaging(): void {
+    this.overlay.clear();
+    this.deleted.clear();
   }
 }

@@ -12,7 +12,12 @@ const lessons = {
     "Say hello",
     "Open the launcher with snoopy hi, snoopy hello or just snoopy. In the real terminal, move with the arrow keys and press Enter. Pick CLI for your repository or Telegram to start the bot.",
     "Choose a mode",
-    { CLI: "cli", Telegram: "telegram", Exit: "exit" },
+    {
+      "Resume local Git task": "resume",
+      CLI: "cli",
+      Telegram: "telegram",
+      Exit: "exit",
+    },
   ],
   cli: [
     "cli",
@@ -43,7 +48,7 @@ const lessons = {
   forget: [
     "forget",
     "Clear the note",
-    "Remove only this branch’s saved note. The real command takes effect immediately. It leaves your files, commits and other branches alone.",
+    "Clear the current branch’s note and historical check. The real command takes effect immediately. It leaves your files, commits and other branches alone.",
     "No saved note remains for fix/login.",
     { "Check with resume": "resume", "Save a new note": "pause" },
   ],
@@ -54,11 +59,39 @@ const lessons = {
     "Set valid values in .env or your shell for OPENROUTER_API_KEY, OPENROUTER_DEFAULT_MODEL",
     { "Simulate configured keys": "ready", "Check Telegram": "botcheck" },
   ],
+  list: [
+    "list",
+    "Find an unfinished task",
+    "See notes and historical checks in this worktree. Switching branches does not move a note.",
+    "",
+    { "Resume this branch": "resume" },
+  ],
+  check: [
+    "check -- git diff --check",
+    "Remember a check",
+    "Run an executable you trust. Snoopy stores the result and revision without saving arguments or output. A past pass is never a fresh result.",
+    "Recorded check: passed",
+    { "See handoff": "handoff" },
+  ],
+  handoff: [
+    "handoff",
+    "Preview a handoff",
+    "Only local counts and check history are shown. Nothing is sent or copied automatically.",
+    "Local handoff preview\n1 unfinished paths\nHistorical check: passed",
+    { "List notes": "list" },
+  ],
+  question: [
+    'ask "Where are modes selected?"',
+    "Ask in one line",
+    "Direct Ask uses your configured model and workspace tools. For checkpoint-only advice, preview the report with snoopy resume --ask.",
+    "Mode selection starts in tui/runHello.ts.",
+    { "Open the menu": "hi" },
+  ],
   help: [
     "--help",
     "Find a shortcut",
     "Use --help after a command for its arguments. Use --version to check the installed release.",
-    "Commands\n  hi, hello       Open the menu\n  cli             Choose an AI mode\n  pause <next>    Save a note\n  resume          Review changes\n  forget          Remove a note\n  doctor          Check settings",
+    "Commands\n  hi, hello       Open the menu\n  cli             Choose an AI mode\n  pause [next]    Save a note\n  resume          Review changes\n  forget          Remove a note\n  doctor          Check settings",
     { "Help for pause": "usage", "Show version": "version" },
   ],
 };
@@ -123,7 +156,7 @@ const scenes = {
     "hi",
     "Work from Telegram",
     "Start a private chat with your bot. Set TELEGRAM_BOT_TOKEN and TELEGRAM_OWNER_ID alongside your AI settings. Keep the launcher running on the machine with the repo.",
-    "Telegram bot menu\n/ask     Ask about the project\n/plan    Break down a task\n/agent   Request an edit",
+    "Telegram bot menu\n/ask     Ask about the project\n/plan    Break down a task\n/agent   Requires telegram --allow-edits",
     { "Check setup": "botcheck", "Back to launcher": "hi" },
   ],
   botcheck: [
@@ -151,21 +184,21 @@ const scenes = {
     "pause --help",
     "One quoted note",
     "Wrap a multiword next step in quotes so your shell passes it as one argument.",
-    "Usage: Snoopy pause [options] <next>",
+    "Usage: Snoopy pause [options] [next]",
     { "Try pause": "pause" },
   ],
   version: [
     "--version",
     "Installed version",
     "This example shows the version declared by the CLI.",
-    "0.0.1",
+    "0.1.0",
     { "Back to help": "help" },
   ],
 };
 const all = { ...lessons, ...scenes };
 for (const key of Object.keys(lessons)) {
   const b = document.createElement("button");
-  b.textContent = "snoopy " + (key === "help" ? "--help" : key);
+  b.textContent = "snoopy " + lessons[key][0].split(" ")[0];
   b.dataset.lesson = key;
   b.onclick = () => go(key);
   shelf.append(b);
@@ -182,20 +215,25 @@ function render(key) {
   for (const b of shelf.children)
     b.setAttribute(
       "aria-pressed",
-      b.dataset.lesson === (active === "version" ? "help" : active),
+      b.dataset.lesson ===
+        (active === "version" ? "help" : key === "question" ? key : active),
     );
   get("what").textContent = title;
   get("why").textContent = explanation;
   cmd.textContent = "snoopy " + command;
   options.replaceChildren();
   log.textContent = example;
+  if (key === "list")
+    log.textContent =
+      (note ? "fix/login · " + note + "\n" : "") +
+      "feature/setup · Review install docs";
   if (key === "forget") note = "";
   if (key === "resume")
     log.textContent = note
       ? "fix/login\nNext: " +
         note +
         "\nReview first · src/auth.ts\nChanged since pause (1)\n  src/auth.ts\nStill in progress (1)\n  tests/login.test.ts"
-      : "No note for fix/login. Try snoopy pause.";
+      : "No note for fix/login.\nLast commit: Tighten token checks\nUncommitted (1)\n  tests/login.test.ts";
   if (key === "pause") {
     const form = document.createElement("form");
     const input = document.createElement("input");

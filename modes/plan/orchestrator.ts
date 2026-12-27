@@ -1,3 +1,4 @@
+import { budget } from "../../ai/budget";
 import chalk from "chalk";
 import { confirm, isCancel, text } from "@clack/prompts";
 import { ToolLoopAgent, stepCountIs } from "ai";
@@ -23,7 +24,8 @@ export async function runPlanMode(): Promise<void> {
   const goal = await text({ message: "What is your goal?" });
   if (isCancel(goal) || !goal.trim()) return;
 
-  const plan = await generatePlan(goal);
+  const limits = budget();
+  const plan = await generatePlan(goal, limits);
 
   printPlan(plan);
 
@@ -50,12 +52,16 @@ export async function runPlanMode(): Promise<void> {
     console.log(chalk.bold(`\n🔧 ${step.title}\n`));
 
     const agent = new ToolLoopAgent({
+      ...limits,
       model: getAgentModel(),
       stopWhen: stepCountIs(30),
       tools,
     });
 
-    const r = await agent.generate({ prompt: stepPrompt(plan.goal, step) });
+    const r = await agent.generate({
+      abortSignal: AbortSignal.timeout(120000),
+      prompt: stepPrompt(plan.goal, step),
+    });
 
     if (r.text) console.log(renderTerminalMarkdown(r.text));
   }
@@ -66,6 +72,7 @@ export async function runPlanMode(): Promise<void> {
 
   const { errors } = executor.applyApprovedFromTracker();
   if (errors.length) {
+    process.exitCode = 1;
     console.log(chalk.red("\nSome operations reported errors:\n"));
     for (const e of errors) console.log(chalk.red(`  • ${e}`));
   } else {

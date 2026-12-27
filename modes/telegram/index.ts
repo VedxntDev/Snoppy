@@ -4,13 +4,13 @@ import { WELCOME } from "./constants";
 import { checkSetup } from "../../ai/setup";
 import { registerHandlers } from "./handlers";
 
-export async function runTelegramMode() {
+export async function runTelegramMode(allowWrites = false) {
   if (!checkSetup(true)) {
     process.exitCode = 1;
     return;
   }
   const bot = new Telegraf(process.env.TELEGRAM_BOT_TOKEN!.trim());
-  registerHandlers(bot);
+  registerHandlers(bot, allowWrites);
   const stop = () => bot.stop();
   try {
     await bot.telegram.sendMessage(

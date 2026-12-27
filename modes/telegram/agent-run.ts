@@ -1,3 +1,4 @@
+import { budget } from "../../ai/budget";
 import { tool, ToolLoopAgent, stepCountIs } from "ai";
 import { z } from "zod";
 import { getAgentModel } from "../../ai/ai.config.ts";
@@ -21,6 +22,7 @@ function readOnlyConfig(): AgentConfig {
 
 function agentOptions(config: AgentConfig, maxSteps: number) {
   return {
+    ...budget(),
     model: getAgentModel(),
     stopWhen: stepCountIs(maxSteps),
     instructions: `Workspace root: ${config.codebasePath}`,
@@ -66,9 +68,11 @@ function extraWebTools(tracker: ActionTracker) {
   return process.env.FIRECRAWL_API_KEY?.trim() ? createWebTools(tracker) : {};
 }
 
-
-export async function runAsk(ctx:{reply:(t:string , o?:object)=>Promise<unknown>} , question:string){
-     const config = readOnlyConfig();
+export async function runAsk(
+  ctx: { reply: (t: string, o?: object) => Promise<unknown> },
+  question: string,
+) {
+  const config = readOnlyConfig();
   const tracker = new ActionTracker();
   const executor = new ToolExecutor(tracker, config);
   const tools = { ...createReadOnlyTools(executor), ...extraWebTools(tracker) };
@@ -77,12 +81,20 @@ export async function runAsk(ctx:{reply:(t:string , o?:object)=>Promise<unknown>
     tools,
   });
 
-  const {text} = await agent.generate({prompt:question});
-  await replyMd(ctx , text || ("no answer"))
+  const { text } = await agent.generate({
+    abortSignal: AbortSignal.timeout(120000),
+    prompt: question,
+  });
+  await replyMd(ctx, text || "no answer");
 }
 
-export async function runAgent(ctx: { reply: (t: string, o?: object) => Promise<unknown> }, chatId: number, goal: string) {
+export async function runAgent(
+  ctx: { reply: (t: string, o?: object) => Promise<unknown> },
+  chatId: number,
+  goal: string,
+) {
   const config = defaultAgentConfig();
+  config.tools.allowShellExecution = false;
   const tracker = new ActionTracker();
   const executor = new ToolExecutor(tracker, config);
   const tools = createAgentTools(executor);
@@ -90,9 +102,18 @@ export async function runAgent(ctx: { reply: (t: string, o?: object) => Promise<
     ...agentOptions(config, 40),
     tools,
   });
-  const { text } = await agent.generate({ prompt: goal });
+  const { text } = await agent.generate({
+    abortSignal: AbortSignal.timeout(120000),
+    prompt: goal,
+  });
   if (text?.trim()) await replyMd(ctx, text.trim());
- await finishOrApprove(ctx, chatId, tracker, executor, '✅ Done. No file changes were needed.');
+  await finishOrApprove(
+    ctx,
+    chatId,
+    tracker,
+    executor,
+    "✅ Done. No file changes were needed.",
+  );
 }
 
 export async function runPlanSteps(
@@ -102,20 +123,38 @@ export async function runPlanSteps(
   steps: PlanStep[],
 ) {
   const config = defaultAgentConfig();
+  config.tools.allowShellExecution = false;
   const tracker = new ActionTracker();
   const executor = new ToolExecutor(tracker, config);
   const tools = { ...createAgentTools(executor), ...extraWebTools(tracker) };
 
+  const limits = budget();
   for (const step of steps) {
-    await ctx.reply(`🔧 Executing: *${step.title}*`, { parse_mode: 'Markdown' });
-    const prompt = [`Goal: ${plan.goal}`, `Step: ${step.title}`, step.description].join('\n');
+    await ctx.reply(`🔧 Executing: *${step.title}*`, {
+      parse_mode: "Markdown",
+    });
+    const prompt = [
+      `Goal: ${plan.goal}`,
+      `Step: ${step.title}`,
+      step.description,
+    ].join("\n");
     const agent = new ToolLoopAgent({
       ...agentOptions(config, 30),
+      ...limits,
       tools,
     });
-    const { text } = await agent.generate({ prompt });
+    const { text } = await agent.generate({
+      abortSignal: AbortSignal.timeout(120000),
+      prompt,
+    });
     if (text?.trim()) await replyMd(ctx, text.trim());
   }
 
- await finishOrApprove(ctx, chatId, tracker, executor, '✅ All steps done. No file changes needed.');
+  await finishOrApprove(
+    ctx,
+    chatId,
+    tracker,
+    executor,
+    "✅ All steps done. No file changes needed.",
+  );
 }
