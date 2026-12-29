@@ -85,9 +85,6 @@ nav [aria-current] {
   background-image: radial-gradient(#39988642 1.4px, transparent 1.5px);
   background-size: 21px 21px;
 }
-.club footer {
-  border-top: 0;
-}
 .cover {
   display: flex;
   align-items: center;

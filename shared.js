@@ -66,3 +66,24 @@ if (search) {
       }),
   );
 }
+
+const indiaTime = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Kolkata",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+function updateCredits() {
+  const now = new Date();
+  const parts = Object.fromEntries(
+    indiaTime.formatToParts(now).map(({ type, value }) => [type, value]),
+  );
+  document.getElementById("year").textContent = parts.year;
+  const clock = document.getElementById("ist");
+  clock.dateTime = now.toISOString();
+  clock.textContent = parts.hour + ":" + parts.minute + " IST";
+  clock.hidden = false;
+  setTimeout(updateCredits, 60000 - (Date.now() % 60000));
+}
+updateCredits();

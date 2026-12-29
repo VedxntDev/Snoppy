@@ -58,7 +58,6 @@ a {
   border-bottom: var(--line);
 }
 header,
-footer,
 .scene {
   width: min(87%, 1440px);
   margin: auto;
@@ -74,7 +73,6 @@ header {
   font-weight: 780;
 }
 header a,
-footer a,
 .cta {
   text-decoration: none;
 }
@@ -100,8 +98,7 @@ nav {
   left: 50%;
   transform: translateX(-50%);
 }
-nav a:hover,
-footer a:hover {
+nav a:hover {
   text-decoration: underline;
   text-decoration-thickness: 3px;
 }
@@ -264,8 +261,7 @@ h1 svg {
   height: 18%;
   z-index: -1;
 }
-section,
-footer {
+section {
   max-width: 1120px;
   width: 86%;
   margin: auto;
@@ -429,12 +425,6 @@ details[open] summary:after {
 details p {
   overflow-wrap: anywhere;
   max-width: 65ch;
-}
-footer {
-  border-top: var(--line);
-  padding: 38px 0;
-  font-size: var(--small);
-  font-weight: 800;
 }
 @keyframes wind {
   to {
@@ -901,9 +891,6 @@ textarea {
   transition: transform 0.22s;
   transform-origin: center;
 }
-footer {
-  border: 0;
-}
 @media (min-width: 761px) and (max-width: 1050px) {
   nav {
     gap: 2vw;
@@ -1039,5 +1026,42 @@ footer {
     bottom: 74vw;
     left: 2%;
     width: 19%;
+  }
+}
+
+footer {
+  background: #000;
+  color: #aaa;
+  padding-inline: 4%;
+  font-weight: 350;
+  font-size: clamp(16px, 1.55vw, 24px);
+}
+.credits {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 24px;
+  padding-block: clamp(28px, 2.4vw, 38px);
+  border-top: 2px dashed #292929;
+}
+.location {
+  display: inline-flex;
+  align-items: center;
+  gap: .55em;
+  font: .875em/1.4 ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+.location svg {
+  width: 1em;
+  height: 1em;
+}
+#ist::before {
+  content: "· ";
+}
+@media (max-width: 620px) {
+  .credits {
+    flex-direction: column;
+    align-items: flex-start;
+    padding-block: 24px;
   }
 }
